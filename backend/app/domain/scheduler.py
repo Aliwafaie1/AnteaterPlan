@@ -43,3 +43,82 @@ class AcademicScheduler:
             and prerequisites_met
             and offered
         )
+
+
+    def generate_plan(
+        self,
+        completed_courses: list[str],
+        start_quarter: str = "Fall",
+        start_year: int = 2027,
+        max_units: int = 16,
+        max_quarters: int = 12
+    ) -> AcademicPlan:
+
+        if start_quarter not in self.QUARTERS:
+            raise ValueError("Invalid starting quarter.")
+
+        if max_units <= 0:
+            raise ValueError("Maximum units must be positive.")
+
+        if max_quarters <= 0:
+            raise ValueError("Maximum quarters must be positive.")
+
+        completed = set(completed_courses)
+
+        ordered_courses = self.graph.topological_sort()
+
+        remaining = set(self.courses) - completed
+
+        plan = AcademicPlan()
+
+        quarter_index = self.QUARTERS.index(start_quarter)
+        year = start_year
+
+        for _ in range(max_quarters):
+
+            if not remaining:
+                break
+
+            quarter = self.QUARTERS[quarter_index]
+
+            quarter_plan = QuarterPlan(
+                quarter=quarter,
+                year=year
+            )
+
+            for code in ordered_courses:
+
+                if code not in remaining:
+                    continue
+
+                course = self.courses[code]
+
+                if not self.is_eligible(
+                    course, completed, quarter
+                ):
+                    continue
+
+                if (
+                    quarter_plan.total_units + course.units
+                    > max_units
+                ):
+                    continue
+
+                quarter_plan.courses.append(course)
+
+            for course in quarter_plan.courses:
+                completed.add(course.code)
+                remaining.remove(course.code)
+
+            plan.quarters.append(quarter_plan)
+
+            if quarter == "Fall":
+                year += 1
+
+            quarter_index = (
+                quarter_index + 1
+            ) % len(self.QUARTERS)
+
+        plan.unscheduled_courses = sorted(remaining)
+
+        return plan
