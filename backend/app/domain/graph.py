@@ -35,3 +35,30 @@ class PrerequisiteGraph:
 
         return in_degrees
     
+    def topological_sort(self) -> list[str]:
+        in_degrees = self.calculate_in_degrees()
+
+        queue = deque(
+            course
+            for course, degree in in_degrees.items()
+            if degree == 0
+        )
+
+        result = []
+
+        while queue:
+            course = queue.popleft()
+            result.append(course)
+
+            for dependent in self.adjacency_list[course]:
+                in_degrees[dependent] -= 1
+
+                if in_degrees[dependent] == 0:
+                    queue.append(dependent)
+
+        if len(result) != len(self.adjacency_list):
+            raise ValueError(
+                "Circular prerequisite dependency detected."
+            )
+
+        return result
