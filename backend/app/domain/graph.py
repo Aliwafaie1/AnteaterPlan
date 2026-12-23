@@ -1,3 +1,4 @@
+from collections import deque
 
 class PrerequisiteGraph:
 
@@ -22,3 +23,15 @@ class PrerequisiteGraph:
 
     def get_courses(self) -> list[str]:
         return list(self.adjacency_list.keys())
+    
+    def calculate_in_degrees(self) -> dict[str, int]:
+        in_degrees = {
+            course: 0 for course in self.adjacency_list
+        }
+
+        for dependents in self.adjacency_list.values():
+            for course in dependents:
+                in_degrees[course] += 1
+
+        return in_degrees
+    
