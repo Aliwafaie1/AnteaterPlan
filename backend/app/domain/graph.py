@@ -1,0 +1,24 @@
+
+class PrerequisiteGraph:
+
+    def __init__(self):
+        self.adjacency_list: dict[str, list[str]] = {}
+
+    def add_course(self, course: str) -> None:
+        if course not in self.adjacency_list:
+            self.adjacency_list[course] = []
+
+    def add_prerequisite(
+        self, prerequisite: str, course: str
+    ) -> None:
+        self.add_course(prerequisite)
+        self.add_course(course)
+
+        if course not in self.adjacency_list[prerequisite]:
+            self.adjacency_list[prerequisite].append(course)
+
+    def get_dependents(self, course: str) -> list[str]:
+        return self.adjacency_list.get(course, []).copy()
+
+    def get_courses(self) -> list[str]:
+        return list(self.adjacency_list.keys())
