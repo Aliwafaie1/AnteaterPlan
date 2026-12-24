@@ -128,3 +128,30 @@ def test_all_courses_completed():
     assert plan.is_complete
     assert plan.quarters == []
     assert plan.total_units == 0
+
+
+def test_alternative_prerequisite_satisfied():
+    course = Course(
+        "C", "Course C", 4,
+        alternative_prerequisites=[["A", "B"]]
+    )
+
+    scheduler = AcademicScheduler([course])
+    plan = scheduler.generate_plan(["B"])
+
+    assert plan.is_complete
+    assert plan.quarters[0].courses[0].code == "C"
+
+def test_alternative_prerequisite_missing():
+    course = Course(
+        "C", "Course C", 4,
+        alternative_prerequisites=[["A", "B"]]
+    )
+
+    scheduler = AcademicScheduler([course])
+    plan = scheduler.generate_plan(
+        [], max_quarters=3
+    )
+
+    assert not plan.is_complete
+    assert plan.unscheduled_courses == ["C"]
