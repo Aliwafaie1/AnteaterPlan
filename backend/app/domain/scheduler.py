@@ -24,6 +24,7 @@ class AcademicScheduler:
                     course.code
                 )
 
+ 
     def is_eligible(
         self,
         course: Course,
@@ -31,9 +32,8 @@ class AcademicScheduler:
         quarter: str
     ) -> bool:
 
-        prerequisites_met = all(
-            prerequisite in completed
-            for prerequisite in course.prerequisites
+        prerequisites_met = course.prerequisites_satisfied(
+            completed
         )
 
         offered = quarter in course.offered_quarters
