@@ -1,0 +1,43 @@
+
+[
+    {
+        "code": "ICS 31",
+        "title": "Introduction to Programming",
+        "units": 4,
+        "prerequisites": [],
+        "alternative_prerequisites": [],
+        "offered_quarters": ["Fall", "Winter", "Spring"]
+    },
+    {
+        "code": "ICS 32",
+        "title": "Programming with Software Libraries",
+        "units": 4,
+        "prerequisites": ["ICS 31"],
+        "alternative_prerequisites": [],
+        "offered_quarters": ["Fall", "Winter", "Spring"]
+    },
+    {
+        "code": "ICS 33",
+        "title": "Intermediate Programming",
+        "units": 4,
+        "prerequisites": [],
+        "alternative_prerequisites": [["ICS 32", "ICS H32"]],
+        "offered_quarters": ["Fall", "Winter", "Spring"]
+    },
+    {
+        "code": "ICS 45C",
+        "title": "Programming in C/C++ as a Second Language",
+        "units": 4,
+        "prerequisites": [],
+        "alternative_prerequisites": [["ICS 33", "EECS 40"]],
+        "offered_quarters": ["Fall", "Winter", "Spring"]
+    },
+    {
+        "code": "ICS 51",
+        "title": "Introductory Computer Organization",
+        "units": 6,
+        "prerequisites": ["ICS 33", "ICS 6B"],
+        "alternative_prerequisites": [],
+        "offered_quarters": ["Fall", "Winter", "Spring"]
+    }
+]
