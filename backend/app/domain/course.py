@@ -31,4 +31,31 @@ class Course:
         )
 
         return rule.is_satisfied(completed)
+
     
+    def __post_init__(self) -> None:
+        if not isinstance(self.code, str) or not self.code.strip():
+            raise ValueError("Course code cannot be empty.")
+
+        if not isinstance(self.title, str) or not self.title.strip():
+            raise ValueError("Course title cannot be empty.")
+
+        if type(self.units) is not int or self.units <= 0:
+            raise ValueError("Course units must be positive integers.")
+
+        valid_quarters = {"Fall", "Winter", "Spring"}
+
+        if not set(self.offered_quarters).issubset(valid_quarters):
+            raise ValueError("Invalid quarter availability.")
+
+        if self.code in self.prerequisites:
+            raise ValueError("Course cannot require itself.")
+
+        for group in self.alternative_prerequisites:
+            if not group:
+                raise ValueError(
+                    "Alternative prerequisite group cannot be empty."
+                )
+
+            if self.code in group:
+                raise ValueError("Course cannot require itself.")
