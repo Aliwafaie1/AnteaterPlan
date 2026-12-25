@@ -2,7 +2,8 @@
 from typing import Literal
 
 from pydantic import BaseModel, Field
-
+from datetime import datetime
+from uuid import UUID
 
 Quarter = Literal["Fall", "Winter", "Spring"]
 
@@ -54,3 +55,33 @@ class PlanResponse(BaseModel):
     unscheduled_courses: list[str]
     total_units: int
     is_complete: bool
+
+
+class SavePlanRequest(BaseModel):
+
+    name: str = Field(
+        min_length=1,
+        max_length=120
+    )
+
+    request: PlanRequest
+
+
+class UpdatePlanRequest(BaseModel):
+
+    name: str = Field(
+        min_length=1,
+        max_length=120
+    )
+
+    request: PlanRequest | None = None
+
+
+class SavedPlanResponse(BaseModel):
+
+    id: UUID
+    name: str
+    request_data: PlanRequest
+    plan_data: PlanResponse
+    created_at: datetime
+    updated_at: datetime
