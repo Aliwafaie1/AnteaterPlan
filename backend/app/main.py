@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from app.api.courses import router as courses_router
 from app.api.plans import router as plans_router
 from app.api.saved_plans import router as saved_plans_router
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(
     title="AnteaterPlan API",
@@ -12,6 +13,18 @@ app = FastAPI(
         "for UCI students."
     ),
     version="0.1.0"
+)
+
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173"
+    ],
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_headers=["Content-Type"]
 )
 
 
