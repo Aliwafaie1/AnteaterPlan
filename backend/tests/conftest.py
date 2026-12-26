@@ -1,0 +1,74 @@
+
+import os
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+
+from app.db.database import Base, get_db
+from app.db import models
+from app.main import app
+
+
+@pytest.fixture(scope="session")
+def test_engine():
+
+    database_url = os.getenv("TEST_DATABASE_URL")
+
+    if not database_url:
+        raise RuntimeError(
+            "TEST_DATABASE_URL is not configured."
+        )
+
+    engine = create_engine(database_url)
+
+    if engine.url.database != "anteaterplan_test":
+        engine.dispose()
+        raise RuntimeError(
+            "Tests must use the dedicated test database."
+        )
+
+    Base.metadata.create_all(bind=engine)
+
+    yield engine
+
+    Base.metadata.drop_all(bind=engine)
+    engine.dispose()
+
+
+@pytest.fixture
+def db_session(test_engine):
+
+    connection = test_engine.connect()
+    transaction = connection.begin()
+
+    session_factory = sessionmaker(
+        bind=connection,
+        join_transaction_mode="create_savepoint",
+        expire_on_commit=False
+    )
+
+    session = session_factory()
+
+    try:
+        yield session
+    finally:
+        session.close()
+        transaction.rollback()
+        connection.close()
+
+
+@pytest.fixture
+def db_client(db_session):
+
+    def override_get_db():
+        yield db_session
+
+    app.dependency_overrides[get_db] = override_get_db
+
+    try:
+        with TestClient(app) as client:
+            yield client
+    finally:
+        app.dependency_overrides.pop(get_db, None)
