@@ -11,7 +11,7 @@ from app.api.schemas import (
     SavedPlanResponse
 )
 
-from app.api.plans import generate_plan
+from app.services.planning import generate_academic_plan
 from app.db.database import get_db
 from app.db.models import SavedPlan
 
@@ -20,6 +20,20 @@ router = APIRouter(
     prefix="/saved-plans",
     tags=["Saved Plans"]
 )
+
+
+def generate_saved_schedule(request):
+
+    try:
+        return generate_academic_plan(
+            **request.model_dump()
+        )
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        ) from error
 
 
 def serialize_plan(plan: SavedPlan):
@@ -57,7 +71,7 @@ def create_saved_plan(
     db: Session = Depends(get_db)
 ):
 
-    generated = generate_plan(payload.request)
+    generated = generate_saved_schedule(payload.request)
 
     plan = SavedPlan(
         name=payload.name,
@@ -121,7 +135,7 @@ def update_saved_plan(
     plan = find_plan(plan_id, db)
 
     if payload.request is not None:
-        generated = generate_plan(payload.request)
+        generated = generate_saved_schedule(payload.request)
 
         plan.request_data = payload.request.model_dump(
             mode="json"
