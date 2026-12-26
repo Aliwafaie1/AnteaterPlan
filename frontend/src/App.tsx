@@ -1,122 +1,144 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
+import { useEffect, useState } from 'react'
+import { BookOpen, CalendarDays, Network } from 'lucide-react'
+
+import Header from './components/Header'
+import { api } from './api/client'
+import type { Course } from './types'
+
+export default function App() {
+
+  const [courses, setCourses] = useState<Course[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+
+    api.getCourses()
+      .then(setCourses)
+      .catch((err: Error) => {
+        setError(err.message)
+      })
+      .finally(() => {
+        setLoading(false)
+      })
+
+  }, [])
+
+  const totalUnits = courses.reduce(
+    (total, course) => total + course.units,
+    0
+  )
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
+    <div className="min-h-screen">
+
+      <Header />
+
+      <main className="mx-auto max-w-7xl px-6 py-10">
+
+        <div className="mb-8">
+
+          <p className="mb-2 text-sm font-semibold text-uci-light-blue">
+            YOUR ACADEMIC WORKSPACE
           </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
 
-      <div className="ticks"></div>
+          <h2 className="text-3xl font-bold text-uci-blue">
+            Plan your path to graduation.
+          </h2>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+          <p className="mt-2 text-slate-500">
+            Build intelligent, prerequisite-aware
+            academic schedules at UC Irvine.
+          </p>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+        </div>
+
+        <div className="mb-8 grid gap-4 sm:grid-cols-3">
+
+          <div className="rounded-xl border border-slate-200 bg-white p-5">
+            <BookOpen className="mb-3 text-uci-light-blue" />
+            <p className="text-3xl font-bold">
+              {courses.length}
+            </p>
+            <p className="text-sm text-slate-500">
+              Catalog courses
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-slate-200 bg-white p-5">
+            <CalendarDays className="mb-3 text-uci-light-blue" />
+            <p className="text-3xl font-bold">
+              {totalUnits}
+            </p>
+            <p className="text-sm text-slate-500">
+              Catalog units
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-slate-200 bg-white p-5">
+            <Network className="mb-3 text-uci-light-blue" />
+            <p className="text-xl font-bold">
+              Graph-based
+            </p>
+            <p className="text-sm text-slate-500">
+              Scheduling engine
+            </p>
+          </div>
+
+        </div>
+
+        <section className="rounded-xl border border-slate-200 bg-white p-6">
+
+          <h3 className="mb-5 text-xl font-bold">
+            Course Catalog
+          </h3>
+
+          {loading && (
+            <p className="text-slate-500">
+              Loading courses...
+            </p>
+          )}
+
+          {error && (
+            <p className="rounded-lg bg-red-50 p-4 text-red-700">
+              Unable to connect to backend: {error}
+            </p>
+          )}
+
+          <div className="grid gap-3">
+
+            {courses.map(course => (
+
+              <div
+                key={course.code}
+                className="flex items-center justify-between rounded-lg border border-slate-200 p-4"
+              >
+
+                <div>
+                  <p className="font-semibold text-uci-blue">
+                    {course.code}
+                  </p>
+
+                  <p className="text-sm text-slate-500">
+                    {course.title}
+                  </p>
+                </div>
+
+                <span className="rounded-full bg-blue-50 px-3 py-1 text-sm text-uci-blue">
+                  {course.units} units
+                </span>
+
+              </div>
+
+            ))}
+
+          </div>
+
+        </section>
+
+      </main>
+
+    </div>
   )
 }
-
-export default App
