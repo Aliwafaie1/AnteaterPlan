@@ -1,0 +1,36 @@
+
+{
+  "id": "cs-intelligent-systems",
+  "name": "Computer Science, B.S. (Partial Demo)",
+  "specialization": "Intelligent Systems",
+  "catalog_year": "Unverified",
+  "requirements": [
+    {
+      "id": "programming-fundamentals",
+      "name": "Programming Fundamentals",
+      "courses": [
+        "ICS 31",
+        "ICS 32",
+        "ICS 33"
+      ],
+      "minimum_courses": 3
+    },
+    {
+      "id": "computer-systems",
+      "name": "Computer Systems",
+      "courses": [
+        "ICS 45C",
+        "ICS 51"
+      ],
+      "minimum_courses": 2
+    },
+    {
+      "id": "discrete-mathematics",
+      "name": "Discrete Mathematics",
+      "courses": [
+        "ICS 6B"
+      ],
+      "minimum_courses": 1
+    }
+  ]
+}
