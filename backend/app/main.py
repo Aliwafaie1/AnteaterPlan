@@ -5,6 +5,7 @@ from app.api.courses import router as courses_router
 from app.api.plans import router as plans_router
 from app.api.saved_plans import router as saved_plans_router
 from fastapi.middleware.cors import CORSMiddleware
+from app.api.degrees import router as degrees_router
 
 app = FastAPI(
     title="AnteaterPlan API",
@@ -40,6 +41,11 @@ app.include_router(
 
 app.include_router(
     saved_plans_router,
+    prefix="/api/v1"
+)
+
+app.include_router(
+    degrees_router,
     prefix="/api/v1"
 )
 
