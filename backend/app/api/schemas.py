@@ -85,3 +85,46 @@ class SavedPlanResponse(BaseModel):
     plan_data: PlanResponse
     created_at: datetime
     updated_at: datetime
+
+
+class DegreeRequirementResponse(BaseModel):
+    id: str
+    name: str
+    courses: list[str]
+    minimum_courses: int
+
+
+class DegreeProgramResponse(BaseModel):
+    id: str
+    name: str
+    specialization: str
+    catalog_year: str
+    requirements: list[DegreeRequirementResponse]
+
+
+class DegreeAuditRequest(BaseModel):
+    completed_courses: list[str] = Field(
+        default_factory=list
+    )
+
+
+class RequirementAuditResponse(BaseModel):
+    id: str
+    name: str
+    minimum_courses: int
+    completed_courses: list[str]
+    remaining_options: list[str]
+    remaining_count: int
+    is_satisfied: bool
+
+
+class DegreeAuditResponse(BaseModel):
+    program_id: str
+    program_name: str
+    specialization: str
+    catalog_year: str
+    requirements: list[RequirementAuditResponse]
+    total_requirements: int
+    satisfied_requirements: int
+    progress_percentage: float
+    is_complete: bool
