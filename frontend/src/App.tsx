@@ -5,6 +5,8 @@ import { GraduationCap } from 'lucide-react'
 import Header from './components/Header'
 import PlannerForm from './components/PlannerForm'
 import PlanResults from './components/PlanResults'
+import SavedPlans from './components/SavedPlans'
+import SavePlanForm from './components/SavePlanForm'
 
 import { api } from './api/client'
 
@@ -12,6 +14,7 @@ import type {
   Course,
   PlanRequest,
   AcademicPlan,
+  SavedPlan,
 } from './types'
 
 const initialSettings: PlanRequest = {
@@ -20,6 +23,12 @@ const initialSettings: PlanRequest = {
   start_year: 2027,
   max_units: 16,
   max_quarters: 12,
+}
+
+function getErrorMessage(error: unknown): string {
+  return error instanceof Error
+    ? error.message
+    : 'An unexpected error occurred.'
 }
 
 export default function App() {
@@ -35,10 +44,19 @@ export default function App() {
   const [generatedSettings, setGeneratedSettings] =
     useState<PlanRequest | null>(null)
 
+  const [savedPlans, setSavedPlans] =
+    useState<SavedPlan[]>([])
+
   const [catalogLoading, setCatalogLoading] =
     useState(true)
 
   const [generating, setGenerating] =
+    useState(false)
+
+  const [saving, setSaving] =
+    useState(false)
+
+  const [mutating, setMutating] =
     useState(false)
 
   const [catalogError, setCatalogError] =
@@ -47,23 +65,44 @@ export default function App() {
   const [error, setError] =
     useState('')
 
+  const [message, setMessage] =
+    useState('')
+
   useEffect(() => {
 
     api.getCourses()
       .then(setCourses)
-      .catch((err: Error) => {
-        setCatalogError(err.message)
+      .catch(err => {
+        setCatalogError(getErrorMessage(err))
       })
       .finally(() => {
         setCatalogLoading(false)
       })
 
+    api.getSavedPlans()
+      .then(setSavedPlans)
+      .catch(err => {
+        setError(
+          `Unable to load saved plans: ${getErrorMessage(err)}`
+        )
+      })
+
   }, [])
+
+  const settingsChanged =
+    generatedSettings !== null &&
+    JSON.stringify(settings) !==
+      JSON.stringify(generatedSettings)
+
+  const busy = generating || saving || mutating
 
   async function handleGenerate() {
 
+    if (busy) return
+
     setGenerating(true)
     setError('')
+    setMessage('')
 
     const submittedSettings = settings
 
@@ -78,11 +117,7 @@ export default function App() {
 
     } catch (err) {
 
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Unable to generate plan.'
-      )
+      setError(getErrorMessage(err))
 
     } finally {
 
@@ -92,10 +127,130 @@ export default function App() {
 
   }
 
-  const settingsChanged =
-    generatedSettings !== null &&
-    JSON.stringify(settings) !==
-      JSON.stringify(generatedSettings)
+  async function handleSave(
+    name: string
+  ): Promise<boolean> {
+
+    if (!generatedSettings || settingsChanged || busy) {
+      return false
+    }
+
+    setSaving(true)
+    setError('')
+    setMessage('')
+
+    try {
+
+      const saved = await api.savePlan(
+        name,
+        generatedSettings
+      )
+
+      setSavedPlans(previous => [
+        saved,
+        ...previous,
+      ])
+
+      setMessage(`"${saved.name}" saved successfully.`)
+
+      return true
+
+    } catch (err) {
+
+      setError(getErrorMessage(err))
+
+      return false
+
+    } finally {
+
+      setSaving(false)
+
+    }
+
+  }
+
+  function handleLoad(saved: SavedPlan) {
+
+    if (busy) return
+
+    setSettings(saved.request_data)
+    setGeneratedSettings(saved.request_data)
+    setPlan(saved.plan_data)
+
+    setError('')
+    setMessage(`Loaded "${saved.name}".`)
+
+  }
+
+  async function handleRename(
+    id: string,
+    name: string
+  ) {
+
+    if (busy) return
+
+    if (name.length > 120) {
+      setError('Plan names cannot exceed 120 characters.')
+      return
+    }
+
+    setMutating(true)
+    setError('')
+    setMessage('')
+
+    try {
+
+      const updated = await api.updatePlan(id, name)
+
+      setSavedPlans(previous =>
+        previous.map(saved =>
+          saved.id === id ? updated : saved
+        )
+      )
+
+      setMessage('Plan renamed successfully.')
+
+    } catch (err) {
+
+      setError(getErrorMessage(err))
+
+    } finally {
+
+      setMutating(false)
+
+    }
+
+  }
+
+  async function handleDelete(id: string) {
+
+    if (busy) return
+
+    setMutating(true)
+    setError('')
+    setMessage('')
+
+    try {
+
+      await api.deletePlan(id)
+
+      setSavedPlans(previous =>
+        previous.filter(saved => saved.id !== id)
+      )
+
+      setMessage('Plan deleted successfully.')
+
+    } catch (err) {
+
+      setError(getErrorMessage(err))
+
+    } finally {
+
+      setMutating(false)
+
+    }
+
+  }
 
   return (
     <div className="min-h-screen">
@@ -137,13 +292,25 @@ export default function App() {
 
           <div className="grid items-start gap-6 lg:grid-cols-[340px_1fr]">
 
-            <PlannerForm
-              courses={courses}
-              settings={settings}
-              onChange={setSettings}
-              onGenerate={handleGenerate}
-              loading={generating}
-            />
+            <aside className="space-y-5">
+
+              <PlannerForm
+                courses={courses}
+                settings={settings}
+                onChange={setSettings}
+                onGenerate={handleGenerate}
+                loading={busy}
+              />
+
+              <SavedPlans
+                plans={savedPlans}
+                onLoad={handleLoad}
+                onDelete={handleDelete}
+                onRename={handleRename}
+                busy={busy}
+              />
+
+            </aside>
 
             <div className="space-y-4">
 
@@ -156,6 +323,15 @@ export default function App() {
                 </div>
               )}
 
+              {message && (
+                <div
+                  role="status"
+                  className="rounded-lg bg-green-50 p-4 text-sm text-green-700"
+                >
+                  {message}
+                </div>
+              )}
+
               {settingsChanged && (
                 <div className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
                   Settings have changed. Generate a new
@@ -165,10 +341,20 @@ export default function App() {
 
               {plan && generatedSettings ? (
 
-                <PlanResults
-                  plan={plan}
-                  maxUnits={generatedSettings.max_units}
-                />
+                <>
+
+                  <SavePlanForm
+                    onSave={handleSave}
+                    disabled={settingsChanged || busy}
+                    saving={saving}
+                  />
+
+                  <PlanResults
+                    plan={plan}
+                    maxUnits={generatedSettings.max_units}
+                  />
+
+                </>
 
               ) : (
 
