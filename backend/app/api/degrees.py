@@ -5,6 +5,14 @@ from fastapi import APIRouter, HTTPException
 
 from app.domain.degree_catalog import DegreeCatalog
 from app.domain.degree_audit import DegreeAudit
+from app.api.schemas import (
+    DegreePlanRequest,
+    DegreePlanResponse,
+)
+
+from app.services.degree_planning import (
+    generate_degree_plan,
+)
 
 from app.api.schemas import (
     DegreeProgramResponse,
@@ -72,3 +80,36 @@ def audit_degree(
     return audit.evaluate(
         request.completed_courses
     )
+
+
+@router.post(
+    "/{program_id}/plan",
+    response_model=DegreePlanResponse,
+)
+def plan_degree(
+    program_id: str,
+    request: DegreePlanRequest,
+):
+
+    program = catalog.get_program(program_id)
+
+    if program is None:
+
+        raise HTTPException(
+            status_code=404,
+            detail="Degree program not found.",
+        )
+
+    try:
+
+        return generate_degree_plan(
+            program=program,
+            **request.model_dump(),
+        )
+
+    except ValueError as error:
+
+        raise HTTPException(
+            status_code=400,
+            detail=str(error),
+        ) from error
