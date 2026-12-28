@@ -9,7 +9,7 @@ import SavedPlans from './components/SavedPlans'
 import SavePlanForm from './components/SavePlanForm'
 
 import { api } from './api/client'
-
+import DegreeProgress from './components/DegreeProgress'
 import type {
   Course,
   PlanRequest,
@@ -313,6 +313,10 @@ export default function App() {
             </aside>
 
             <div className="space-y-4">
+              
+              <DegreeProgress
+                completedCourses={settings.completed_courses}
+              />
 
               {error && (
                 <div
