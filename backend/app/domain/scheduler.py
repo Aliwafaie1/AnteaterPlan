@@ -2,7 +2,7 @@
 from app.domain.course import Course
 from app.domain.graph import PrerequisiteGraph
 from app.domain.plan import AcademicPlan, QuarterPlan
-
+from app.domain.resolver import PrerequisiteResolver
 
 class AcademicScheduler:
 
@@ -51,7 +51,8 @@ class AcademicScheduler:
         start_quarter: str = "Fall",
         start_year: int = 2027,
         max_units: int = 16,
-        max_quarters: int = 12
+        max_quarters: int = 12,
+        target_courses: list[str] | None = None,
     ) -> AcademicPlan:
 
         if start_quarter not in self.QUARTERS:
@@ -63,11 +64,45 @@ class AcademicScheduler:
         if max_quarters <= 0:
             raise ValueError("Maximum quarters must be positive.")
 
+
         completed = set(completed_courses)
 
-        ordered_courses = self.graph.topological_sort()
+        if target_courses is None:
 
-        remaining = set(self.courses) - completed
+            remaining = set(self.courses) - completed
+
+            ordered_courses = self.graph.topological_sort()
+
+        else:
+
+            resolver = PrerequisiteResolver(
+                list(self.courses.values())
+            )
+
+            remaining = resolver.resolve(
+                target_courses,
+                completed_courses,
+            )
+
+            target_graph = PrerequisiteGraph()
+
+            for code in sorted(remaining):
+
+                target_graph.add_course(code)
+
+                course = self.courses[code]
+
+                for prerequisite in course.prerequisites:
+
+                    if prerequisite in remaining:
+
+                        target_graph.add_prerequisite(
+                            prerequisite,
+                            code,
+                        )
+
+            ordered_courses = target_graph.topological_sort()
+
 
         plan = AcademicPlan()
 
