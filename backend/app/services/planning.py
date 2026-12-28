@@ -13,7 +13,8 @@ def generate_academic_plan(
     start_quarter: str = "Fall",
     start_year: int = 2027,
     max_units: int = 16,
-    max_quarters: int = 12
+    max_quarters: int = 12,
+    target_courses: list[str] | None = None,
 ) -> dict:
 
     scheduler = AcademicScheduler(
@@ -25,7 +26,8 @@ def generate_academic_plan(
         start_quarter=start_quarter,
         start_year=start_year,
         max_units=max_units,
-        max_quarters=max_quarters
+        max_quarters=max_quarters,
+        target_courses=target_courses,
     )
 
     return {
@@ -37,11 +39,11 @@ def generate_academic_plan(
                     asdict(course)
                     for course in quarter.courses
                 ],
-                "total_units": quarter.total_units
+                "total_units": quarter.total_units,
             }
             for quarter in plan.quarters
         ],
         "unscheduled_courses": plan.unscheduled_courses,
         "total_units": plan.total_units,
-        "is_complete": plan.is_complete
+        "is_complete": plan.is_complete,
     }

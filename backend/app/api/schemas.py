@@ -17,7 +17,9 @@ class CourseResponse(BaseModel):
     offered_quarters: list[str]
 
 
+
 class PlanRequest(BaseModel):
+
     completed_courses: list[str] = Field(
         default_factory=list
     )
@@ -27,20 +29,23 @@ class PlanRequest(BaseModel):
     start_year: int = Field(
         default=2027,
         ge=2020,
-        le=2100
+        le=2100,
     )
 
     max_units: int = Field(
         default=16,
         ge=1,
-        le=28
+        le=28,
     )
 
     max_quarters: int = Field(
         default=12,
         ge=1,
-        le=24
+        le=24,
     )
+
+    target_courses: list[str] | None = None
+
 
 
 class QuarterResponse(BaseModel):
