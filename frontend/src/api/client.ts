@@ -4,6 +4,8 @@ import type {
   PlanRequest,
   AcademicPlan,
   SavedPlan,
+  DegreeProgram,
+  DegreeAudit,
 } from '../types'
 
 const API_URL =
@@ -42,12 +44,15 @@ async function request<T>(
 export const api = {
 
   getCourses(query = '') {
+
     return request<Course[]>(
       `/courses?q=${encodeURIComponent(query)}`
     )
+
   },
 
   generatePlan(payload: PlanRequest) {
+
     return request<AcademicPlan>(
       '/plans/generate',
       {
@@ -55,13 +60,17 @@ export const api = {
         body: JSON.stringify(payload),
       }
     )
+
   },
 
   getSavedPlans() {
+
     return request<SavedPlan[]>('/saved-plans')
+
   },
 
   savePlan(name: string, payload: PlanRequest) {
+
     return request<SavedPlan>(
       '/saved-plans',
       {
@@ -72,6 +81,7 @@ export const api = {
         }),
       }
     )
+
   },
 
   updatePlan(
@@ -79,6 +89,7 @@ export const api = {
     name: string,
     payload?: PlanRequest
   ) {
+
     return request<SavedPlan>(
       `/saved-plans/${id}`,
       {
@@ -89,12 +100,58 @@ export const api = {
         }),
       }
     )
+
   },
 
   deletePlan(id: string) {
+
     return request<void>(
       `/saved-plans/${id}`,
-      { method: 'DELETE' }
+      {
+        method: 'DELETE',
+      }
     )
+
   },
+
+  getDegreePrograms(signal?: AbortSignal) {
+
+    return request<DegreeProgram[]>(
+      '/degrees',
+      { signal }
+    )
+
+  },
+
+  getDegreeProgram(
+    id: string,
+    signal?: AbortSignal
+  ) {
+
+    return request<DegreeProgram>(
+      `/degrees/${encodeURIComponent(id)}`,
+      { signal }
+    )
+
+  },
+
+  auditDegree(
+    id: string,
+    completedCourses: string[],
+    signal?: AbortSignal
+  ) {
+
+    return request<DegreeAudit>(
+      `/degrees/${encodeURIComponent(id)}/audit`,
+      {
+        method: 'POST',
+        signal,
+        body: JSON.stringify({
+          completed_courses: completedCourses,
+        }),
+      }
+    )
+
+  },
+
 }
