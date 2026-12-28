@@ -40,3 +40,41 @@ export interface SavedPlan {
   created_at: string
   updated_at: string
 }
+
+
+export interface DegreeRequirement {
+  id: string
+  name: string
+  courses: string[]
+  minimum_courses: number
+}
+
+export interface DegreeProgram {
+  id: string
+  name: string
+  specialization: string
+  catalog_year: string
+  requirements: DegreeRequirement[]
+}
+
+export interface RequirementAudit {
+  id: string
+  name: string
+  minimum_courses: number
+  completed_courses: string[]
+  remaining_options: string[]
+  remaining_count: number
+  is_satisfied: boolean
+}
+
+export interface DegreeAudit {
+  program_id: string
+  program_name: string
+  specialization: string
+  catalog_year: string
+  requirements: RequirementAudit[]
+  total_requirements: number
+  satisfied_requirements: number
+  progress_percentage: number
+  is_complete: boolean
+}
