@@ -133,3 +133,43 @@ class DegreeAuditResponse(BaseModel):
     satisfied_requirements: int
     progress_percentage: float
     is_complete: bool
+
+
+class DegreePlanRequest(BaseModel):
+
+    completed_courses: list[str] = Field(
+        default_factory=list
+    )
+
+    start_quarter: Quarter = "Fall"
+
+    start_year: int = Field(
+        default=2027,
+        ge=2020,
+        le=2100,
+    )
+
+    max_units: int = Field(
+        default=16,
+        ge=1,
+        le=28,
+    )
+
+    max_quarters: int = Field(
+        default=12,
+        ge=1,
+        le=24,
+    )
+
+
+class DegreePlanResponse(BaseModel):
+
+    program_id: str
+
+    target_courses: list[str]
+
+    current_audit: DegreeAuditResponse
+
+    projected_audit: DegreeAuditResponse
+
+    plan: PlanResponse
