@@ -1,9 +1,10 @@
 
 from typing import Literal
-
-from pydantic import BaseModel, Field
 from datetime import datetime
 from uuid import UUID
+
+from pydantic import BaseModel, Field
+
 
 Quarter = Literal["Fall", "Winter", "Spring"]
 
@@ -15,7 +16,6 @@ class CourseResponse(BaseModel):
     prerequisites: list[str]
     alternative_prerequisites: list[list[str]]
     offered_quarters: list[str]
-
 
 
 class PlanRequest(BaseModel):
@@ -46,6 +46,7 @@ class PlanRequest(BaseModel):
 
     target_courses: list[str] | None = None
 
+    program_id: str | None = None
 
 
 class QuarterResponse(BaseModel):
@@ -66,7 +67,7 @@ class SavePlanRequest(BaseModel):
 
     name: str = Field(
         min_length=1,
-        max_length=120
+        max_length=120,
     )
 
     request: PlanRequest
@@ -76,14 +77,13 @@ class UpdatePlanRequest(BaseModel):
 
     name: str = Field(
         min_length=1,
-        max_length=120
+        max_length=120,
     )
 
     request: PlanRequest | None = None
 
 
 class SavedPlanResponse(BaseModel):
-
     id: UUID
     name: str
     request_data: PlanRequest
@@ -108,6 +108,7 @@ class DegreeProgramResponse(BaseModel):
 
 
 class DegreeAuditRequest(BaseModel):
+
     completed_courses: list[str] = Field(
         default_factory=list
     )
@@ -163,13 +164,8 @@ class DegreePlanRequest(BaseModel):
 
 
 class DegreePlanResponse(BaseModel):
-
     program_id: str
-
     target_courses: list[str]
-
     current_audit: DegreeAuditResponse
-
     projected_audit: DegreeAuditResponse
-
     plan: PlanResponse

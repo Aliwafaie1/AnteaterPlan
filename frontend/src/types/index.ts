@@ -1,6 +1,7 @@
 
 export type Quarter = 'Fall' | 'Winter' | 'Spring'
 
+
 export interface Course {
   code: string
   title: string
@@ -10,6 +11,7 @@ export interface Course {
   offered_quarters: string[]
 }
 
+
 export interface PlanRequest {
   completed_courses: string[]
   start_quarter: Quarter
@@ -17,7 +19,9 @@ export interface PlanRequest {
   max_units: number
   max_quarters: number
   target_courses?: string[] | null
+  program_id?: string | null
 }
+
 
 export interface QuarterPlan {
   quarter: string
@@ -26,12 +30,14 @@ export interface QuarterPlan {
   total_units: number
 }
 
+
 export interface AcademicPlan {
   quarters: QuarterPlan[]
   unscheduled_courses: string[]
   total_units: number
   is_complete: boolean
 }
+
 
 export interface SavedPlan {
   id: string
@@ -50,6 +56,7 @@ export interface DegreeRequirement {
   minimum_courses: number
 }
 
+
 export interface DegreeProgram {
   id: string
   name: string
@@ -57,6 +64,7 @@ export interface DegreeProgram {
   catalog_year: string
   requirements: DegreeRequirement[]
 }
+
 
 export interface RequirementAudit {
   id: string
@@ -67,6 +75,7 @@ export interface RequirementAudit {
   remaining_count: number
   is_satisfied: boolean
 }
+
 
 export interface DegreeAudit {
   program_id: string
@@ -83,10 +92,12 @@ export interface DegreeAudit {
 
 export type PlanningMode = 'catalog' | 'degree'
 
+
 export type DegreePlanRequest = Omit<
   PlanRequest,
-  'target_courses'
+  'target_courses' | 'program_id'
 >
+
 
 export interface DegreePlanResponse {
   program_id: string

@@ -15,6 +15,7 @@ def generate_academic_plan(
     max_units: int = 16,
     max_quarters: int = 12,
     target_courses: list[str] | None = None,
+    program_id: str | None = None,
 ) -> dict:
 
     scheduler = AcademicScheduler(
