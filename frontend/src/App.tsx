@@ -11,6 +11,7 @@ import SavePlanForm from './components/SavePlanForm'
 import DegreeProgress from './components/DegreeProgress'
 import PlanningModeSelector from './components/PlanningModeSelector'
 import ProjectedProgress from './components/ProjectedProgress'
+import DegreeProgramSelector from './components/DegreeProgramSelector'
 
 import { api } from './api/client'
 
@@ -21,9 +22,9 @@ import type {
   SavedPlan,
   PlanningMode,
   DegreePlanResponse,
+  DegreeProgram,
 } from './types'
 
-const PROGRAM_ID = 'cs-intelligent-systems'
 
 const initialSettings: PlanRequest = {
   completed_courses: [],
@@ -33,6 +34,7 @@ const initialSettings: PlanRequest = {
   max_quarters: 12,
 }
 
+
 function getErrorMessage(error: unknown): string {
 
   return error instanceof Error
@@ -40,6 +42,7 @@ function getErrorMessage(error: unknown): string {
     : 'An unexpected error occurred.'
 
 }
+
 
 function normalizeSettings(settings: PlanRequest) {
 
@@ -55,9 +58,26 @@ function normalizeSettings(settings: PlanRequest) {
 
 }
 
+
 export default function App() {
 
-  const [courses, setCourses] = useState<Course[]>([])
+  const [courses, setCourses] =
+    useState<Course[]>([])
+
+  const [programs, setPrograms] =
+    useState<DegreeProgram[]>([])
+
+  const [programId, setProgramId] =
+    useState('')
+
+  const [generatedProgramId, setGeneratedProgramId] =
+    useState('')
+
+  const [programsLoading, setProgramsLoading] =
+    useState(true)
+
+  const [programsError, setProgramsError] =
+    useState('')
 
   const [settings, setSettings] =
     useState<PlanRequest>(initialSettings)
@@ -101,46 +121,123 @@ export default function App() {
   const [message, setMessage] =
     useState('')
 
+
   useEffect(() => {
 
+    let active = true
+
+    const controller = new AbortController()
+
     api.getCourses()
-      .then(setCourses)
-      .catch(err =>
-        setCatalogError(getErrorMessage(err))
-      )
-      .finally(() => setCatalogLoading(false))
+      .then(result => {
+        if (active) setCourses(result)
+      })
+      .catch(err => {
+        if (active) {
+          setCatalogError(getErrorMessage(err))
+        }
+      })
+      .finally(() => {
+        if (active) setCatalogLoading(false)
+      })
+
+
+    api.getDegreePrograms(controller.signal)
+      .then(result => {
+
+        if (!active) return
+
+        setPrograms(result)
+
+        setProgramId(
+          result[0]?.id ?? ''
+        )
+
+      })
+      .catch(err => {
+
+        if (!active) return
+
+        setProgramsError(
+          `Unable to load degree programs: ${getErrorMessage(err)}`
+        )
+
+      })
+      .finally(() => {
+
+        if (active) setProgramsLoading(false)
+
+      })
+
 
     api.getSavedPlans()
-      .then(setSavedPlans)
-      .catch(err =>
+      .then(result => {
+
+        if (active) setSavedPlans(result)
+
+      })
+      .catch(err => {
+
+        if (!active) return
+
         setError(
           `Unable to load saved plans: ${getErrorMessage(err)}`
         )
-      )
+
+      })
+
+
+    return () => {
+
+      active = false
+
+      controller.abort()
+
+    }
 
   }, [])
+
 
   const settingsChanged =
     generatedSettings !== null &&
     (
       normalizeSettings(settings) !==
         normalizeSettings(generatedSettings) ||
-      mode !== generatedMode
+      mode !== generatedMode ||
+      programId !== generatedProgramId
     )
 
+
   const busy =
-    generating || saving || mutating
+    generating ||
+    saving ||
+    mutating ||
+    programsLoading
+
 
   async function handleGenerate() {
 
     if (busy) return
 
+    if (mode === 'degree' && !programId) {
+
+      setError(
+        'Please select an available degree program.'
+      )
+
+      return
+
+    }
+
     setGenerating(true)
     setError('')
     setMessage('')
 
+
     const submittedSettings = {
-      completed_courses: [...settings.completed_courses],
+      completed_courses: [
+        ...settings.completed_courses,
+      ],
       start_quarter: settings.start_quarter,
       start_year: settings.start_year,
       max_units: settings.max_units,
@@ -149,20 +246,25 @@ export default function App() {
 
     const submittedMode = mode
 
+    const submittedProgramId = programId
+
+
     try {
 
       if (submittedMode === 'degree') {
 
         const result = await api.generateDegreePlan(
-          PROGRAM_ID,
+          submittedProgramId,
           submittedSettings
         )
 
         setDegreeResult(result)
+
         setPlan(result.plan)
 
         setGeneratedSettings({
           ...submittedSettings,
+          program_id: submittedProgramId,
           target_courses: result.target_courses,
         })
 
@@ -173,12 +275,22 @@ export default function App() {
         )
 
         setPlan(result)
+
         setDegreeResult(null)
-        setGeneratedSettings(submittedSettings)
+
+        setGeneratedSettings({
+          ...submittedSettings,
+          program_id: submittedProgramId || null,
+          target_courses: null,
+        })
 
       }
 
       setGeneratedMode(submittedMode)
+
+      setGeneratedProgramId(
+        submittedProgramId
+      )
 
     } catch (err) {
 
@@ -192,6 +304,7 @@ export default function App() {
 
   }
 
+
   async function handleSave(
     name: string
   ): Promise<boolean> {
@@ -201,12 +314,15 @@ export default function App() {
       settingsChanged ||
       busy
     ) {
+
       return false
+
     }
 
     setSaving(true)
     setError('')
     setMessage('')
+
 
     try {
 
@@ -240,6 +356,7 @@ export default function App() {
 
   }
 
+
   function handleLoad(saved: SavedPlan) {
 
     if (busy) return
@@ -249,11 +366,51 @@ export default function App() {
         ? 'degree'
         : 'catalog'
 
+    const savedProgramId =
+      saved.request_data.program_id
+
+    const legacyProgramId =
+      'cs-intelligent-systems'
+
+    const loadedProgramId =
+      savedProgramId ??
+      (
+        loadedMode === 'degree'
+          ? legacyProgramId
+          : programId
+      )
+
+
+    if (
+      loadedProgramId &&
+      !programs.some(
+        program => program.id === loadedProgramId
+      )
+    ) {
+
+      setError(
+        'The degree program associated with this saved plan is unavailable.'
+      )
+
+      return
+
+    }
+
+
+    setProgramId(loadedProgramId)
+
+    setGeneratedProgramId(loadedProgramId)
+
     setMode(loadedMode)
+
     setGeneratedMode(loadedMode)
 
     setSettings(saved.request_data)
-    setGeneratedSettings(saved.request_data)
+
+    setGeneratedSettings({
+      ...saved.request_data,
+      program_id: loadedProgramId || null,
+    })
 
     setPlan(saved.plan_data)
 
@@ -262,10 +419,13 @@ export default function App() {
     setError('')
 
     setMessage(
-      `Loaded "${saved.name}". Regenerate to refresh degree projections.`
+      loadedMode === 'degree'
+        ? `Loaded "${saved.name}". Regenerate to refresh degree projections.`
+        : `Loaded "${saved.name}".`
     )
 
   }
+
 
   async function handleRename(
     id: string,
@@ -274,7 +434,17 @@ export default function App() {
 
     if (busy) return
 
-    if (name.length > 120) {
+    const trimmedName = name.trim()
+
+    if (!trimmedName) {
+
+      setError('Plan names cannot be empty.')
+
+      return
+
+    }
+
+    if (trimmedName.length > 120) {
 
       setError(
         'Plan names cannot exceed 120 characters.'
@@ -288,11 +458,12 @@ export default function App() {
     setError('')
     setMessage('')
 
+
     try {
 
       const updated = await api.updatePlan(
         id,
-        name
+        trimmedName
       )
 
       setSavedPlans(previous =>
@@ -315,6 +486,7 @@ export default function App() {
 
   }
 
+
   async function handleDelete(id: string) {
 
     if (busy) return
@@ -322,6 +494,7 @@ export default function App() {
     setMutating(true)
     setError('')
     setMessage('')
+
 
     try {
 
@@ -344,6 +517,7 @@ export default function App() {
     }
 
   }
+
 
   return (
 
@@ -373,10 +547,13 @@ export default function App() {
 
         </div>
 
+
         {catalogLoading ? (
 
           <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-slate-500">
+
             Loading academic catalog...
+
           </div>
 
         ) : catalogError ? (
@@ -385,7 +562,9 @@ export default function App() {
             role="alert"
             className="rounded-xl bg-red-50 p-5 text-red-700"
           >
+
             {catalogError}
+
           </div>
 
         ) : (
@@ -393,6 +572,13 @@ export default function App() {
           <div className="grid items-start gap-6 lg:grid-cols-[340px_1fr]">
 
             <aside className="space-y-5">
+
+              <DegreeProgramSelector
+                programs={programs}
+                selectedProgram={programId}
+                onChange={setProgramId}
+                disabled={busy}
+              />
 
               <PlanningModeSelector
                 mode={mode}
@@ -423,13 +609,32 @@ export default function App() {
 
             </aside>
 
-            <div className="space-y-5">
+
+            <div className="min-w-0 space-y-5">
+
+              {programsError && (
+
+                <div
+                  role="alert"
+                  className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800"
+                >
+
+                  {programsError}
+
+                  {' '}Catalog planning remains available.
+
+                </div>
+
+              )}
+
 
               <DegreeProgress
+                programId={programId}
                 completedCourses={
                   settings.completed_courses
                 }
               />
+
 
               {error && (
 
@@ -437,10 +642,13 @@ export default function App() {
                   role="alert"
                   className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
                 >
+
                   {error}
+
                 </div>
 
               )}
+
 
               {message && (
 
@@ -448,21 +656,26 @@ export default function App() {
                   role="status"
                   className="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
                 >
+
                   {message}
+
                 </div>
 
               )}
+
 
               {settingsChanged && (
 
                 <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
 
-                  Your planning preferences have changed.
-                  Generate a new plan to refresh the results.
+                  Your planning preferences or degree
+                  program have changed. Generate a new
+                  plan to refresh the results.
 
                 </div>
 
               )}
+
 
               {degreeResult && !settingsChanged && (
 
@@ -471,6 +684,7 @@ export default function App() {
                 />
 
               )}
+
 
               {plan && generatedSettings ? (
 
@@ -501,14 +715,17 @@ export default function App() {
                   />
 
                   <h2 className="font-semibold text-uci-blue">
+
                     Your academic plan starts here
+
                   </h2>
 
                   <p className="mx-auto mt-2 max-w-sm text-sm text-slate-500">
 
-                    Select your completed courses,
-                    configure your preferences, and
-                    generate your academic roadmap.
+                    Select your degree program,
+                    choose your completed courses,
+                    configure your preferences,
+                    and generate your academic roadmap.
 
                   </p>
 
@@ -521,6 +738,7 @@ export default function App() {
           </div>
 
         )}
+
 
         <footer className="mt-12 border-t border-slate-200 pt-5 text-center text-xs text-slate-400">
 
