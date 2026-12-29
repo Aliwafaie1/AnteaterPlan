@@ -1,9 +1,9 @@
 
 {
   "id": "cs-intelligent-systems",
-  "name": "Computer Science, B.S. (Partial Demo)",
+  "name": "Computer Science, B.S. (Partial)",
   "specialization": "Intelligent Systems",
-  "catalog_year": "Unverified",
+  "catalog_year": "Legacy curriculum - partial model",
   "requirements": [
     {
       "id": "programming-fundamentals",
@@ -20,17 +20,27 @@
       "name": "Computer Systems",
       "courses": [
         "ICS 45C",
-        "ICS 51"
+        "ICS 51",
+        "ICS 53"
       ],
-      "minimum_courses": 2
+      "minimum_courses": 3
+    },
+    {
+      "id": "data-structures",
+      "name": "Data Structures and Algorithms",
+      "courses": [
+        "ICS 46"
+      ],
+      "minimum_courses": 1
     },
     {
       "id": "discrete-mathematics",
       "name": "Discrete Mathematics",
       "courses": [
-        "ICS 6B"
+        "ICS 6B",
+        "ICS 6D"
       ],
-      "minimum_courses": 1
+      "minimum_courses": 2
     }
   ]
 }
