@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from 'react'
+
 import { GraduationCap } from 'lucide-react'
 
 import Header from './components/Header'
@@ -7,15 +8,22 @@ import PlannerForm from './components/PlannerForm'
 import PlanResults from './components/PlanResults'
 import SavedPlans from './components/SavedPlans'
 import SavePlanForm from './components/SavePlanForm'
+import DegreeProgress from './components/DegreeProgress'
+import PlanningModeSelector from './components/PlanningModeSelector'
+import ProjectedProgress from './components/ProjectedProgress'
 
 import { api } from './api/client'
-import DegreeProgress from './components/DegreeProgress'
+
 import type {
   Course,
   PlanRequest,
   AcademicPlan,
   SavedPlan,
+  PlanningMode,
+  DegreePlanResponse,
 } from './types'
+
+const PROGRAM_ID = 'cs-intelligent-systems'
 
 const initialSettings: PlanRequest = {
   completed_courses: [],
@@ -26,9 +34,25 @@ const initialSettings: PlanRequest = {
 }
 
 function getErrorMessage(error: unknown): string {
+
   return error instanceof Error
     ? error.message
     : 'An unexpected error occurred.'
+
+}
+
+function normalizeSettings(settings: PlanRequest) {
+
+  return JSON.stringify({
+    completed_courses: [
+      ...new Set(settings.completed_courses),
+    ].sort(),
+    start_quarter: settings.start_quarter,
+    start_year: settings.start_year,
+    max_units: settings.max_units,
+    max_quarters: settings.max_quarters,
+  })
+
 }
 
 export default function App() {
@@ -38,11 +62,20 @@ export default function App() {
   const [settings, setSettings] =
     useState<PlanRequest>(initialSettings)
 
+  const [mode, setMode] =
+    useState<PlanningMode>('degree')
+
   const [plan, setPlan] =
     useState<AcademicPlan | null>(null)
 
+  const [degreeResult, setDegreeResult] =
+    useState<DegreePlanResponse | null>(null)
+
   const [generatedSettings, setGeneratedSettings] =
     useState<PlanRequest | null>(null)
+
+  const [generatedMode, setGeneratedMode] =
+    useState<PlanningMode | null>(null)
 
   const [savedPlans, setSavedPlans] =
     useState<SavedPlan[]>([])
@@ -72,29 +105,31 @@ export default function App() {
 
     api.getCourses()
       .then(setCourses)
-      .catch(err => {
+      .catch(err =>
         setCatalogError(getErrorMessage(err))
-      })
-      .finally(() => {
-        setCatalogLoading(false)
-      })
+      )
+      .finally(() => setCatalogLoading(false))
 
     api.getSavedPlans()
       .then(setSavedPlans)
-      .catch(err => {
+      .catch(err =>
         setError(
           `Unable to load saved plans: ${getErrorMessage(err)}`
         )
-      })
+      )
 
   }, [])
 
   const settingsChanged =
     generatedSettings !== null &&
-    JSON.stringify(settings) !==
-      JSON.stringify(generatedSettings)
+    (
+      normalizeSettings(settings) !==
+        normalizeSettings(generatedSettings) ||
+      mode !== generatedMode
+    )
 
-  const busy = generating || saving || mutating
+  const busy =
+    generating || saving || mutating
 
   async function handleGenerate() {
 
@@ -104,16 +139,46 @@ export default function App() {
     setError('')
     setMessage('')
 
-    const submittedSettings = settings
+    const submittedSettings = {
+      completed_courses: [...settings.completed_courses],
+      start_quarter: settings.start_quarter,
+      start_year: settings.start_year,
+      max_units: settings.max_units,
+      max_quarters: settings.max_quarters,
+    }
+
+    const submittedMode = mode
 
     try {
 
-      const result = await api.generatePlan(
-        submittedSettings
-      )
+      if (submittedMode === 'degree') {
 
-      setPlan(result)
-      setGeneratedSettings(submittedSettings)
+        const result = await api.generateDegreePlan(
+          PROGRAM_ID,
+          submittedSettings
+        )
+
+        setDegreeResult(result)
+        setPlan(result.plan)
+
+        setGeneratedSettings({
+          ...submittedSettings,
+          target_courses: result.target_courses,
+        })
+
+      } else {
+
+        const result = await api.generatePlan(
+          submittedSettings
+        )
+
+        setPlan(result)
+        setDegreeResult(null)
+        setGeneratedSettings(submittedSettings)
+
+      }
+
+      setGeneratedMode(submittedMode)
 
     } catch (err) {
 
@@ -131,7 +196,11 @@ export default function App() {
     name: string
   ): Promise<boolean> {
 
-    if (!generatedSettings || settingsChanged || busy) {
+    if (
+      !generatedSettings ||
+      settingsChanged ||
+      busy
+    ) {
       return false
     }
 
@@ -151,7 +220,9 @@ export default function App() {
         ...previous,
       ])
 
-      setMessage(`"${saved.name}" saved successfully.`)
+      setMessage(
+        `"${saved.name}" saved successfully.`
+      )
 
       return true
 
@@ -173,12 +244,26 @@ export default function App() {
 
     if (busy) return
 
+    const loadedMode: PlanningMode =
+      saved.request_data.target_courses != null
+        ? 'degree'
+        : 'catalog'
+
+    setMode(loadedMode)
+    setGeneratedMode(loadedMode)
+
     setSettings(saved.request_data)
     setGeneratedSettings(saved.request_data)
+
     setPlan(saved.plan_data)
 
+    setDegreeResult(null)
+
     setError('')
-    setMessage(`Loaded "${saved.name}".`)
+
+    setMessage(
+      `Loaded "${saved.name}". Regenerate to refresh degree projections.`
+    )
 
   }
 
@@ -190,8 +275,13 @@ export default function App() {
     if (busy) return
 
     if (name.length > 120) {
-      setError('Plan names cannot exceed 120 characters.')
+
+      setError(
+        'Plan names cannot exceed 120 characters.'
+      )
+
       return
+
     }
 
     setMutating(true)
@@ -200,7 +290,10 @@ export default function App() {
 
     try {
 
-      const updated = await api.updatePlan(id, name)
+      const updated = await api.updatePlan(
+        id,
+        name
+      )
 
       setSavedPlans(previous =>
         previous.map(saved =>
@@ -253,39 +346,46 @@ export default function App() {
   }
 
   return (
+
     <div className="min-h-screen">
 
       <Header />
 
-      <main className="mx-auto max-w-7xl px-6 py-10">
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
 
         <div className="mb-8">
 
-          <p className="mb-2 text-xs font-bold tracking-wider text-uci-light-blue">
-            YOUR ACADEMIC WORKSPACE
+          <p className="mb-2 text-sm font-semibold text-uci-light-blue">
+            YOUR ACADEMIC ROADMAP
           </p>
 
-          <h1 className="text-3xl font-bold text-uci-blue sm:text-4xl">
-            Plan your path to graduation.
+          <h1 className="text-3xl font-bold tracking-tight text-uci-blue sm:text-4xl">
+            Plan your path forward.
           </h1>
 
-          <p className="mt-3 text-sm text-slate-500">
-            Generate prerequisite-aware academic
-            schedules at UC Irvine.
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-500">
+
+            Build prerequisite-aware academic schedules,
+            track degree requirements, and explore your
+            projected academic progress.
+
           </p>
 
         </div>
 
         {catalogLoading ? (
 
-          <p className="text-slate-500">
-            Loading course catalog...
-          </p>
+          <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-slate-500">
+            Loading academic catalog...
+          </div>
 
         ) : catalogError ? (
 
-          <div className="rounded-lg bg-red-50 p-4 text-red-700">
-            Unable to load catalog: {catalogError}
+          <div
+            role="alert"
+            className="rounded-xl bg-red-50 p-5 text-red-700"
+          >
+            {catalogError}
           </div>
 
         ) : (
@@ -294,53 +394,82 @@ export default function App() {
 
             <aside className="space-y-5">
 
+              <PlanningModeSelector
+                mode={mode}
+                onChange={setMode}
+                disabled={busy}
+              />
+
               <PlannerForm
                 courses={courses}
                 settings={settings}
                 onChange={setSettings}
                 onGenerate={handleGenerate}
                 loading={busy}
+                generateLabel={
+                  mode === 'degree'
+                    ? 'Generate intelligent degree plan'
+                    : 'Generate academic plan'
+                }
               />
 
               <SavedPlans
                 plans={savedPlans}
                 onLoad={handleLoad}
-                onDelete={handleDelete}
                 onRename={handleRename}
+                onDelete={handleDelete}
                 busy={busy}
               />
 
             </aside>
 
-            <div className="space-y-4">
-              
+            <div className="space-y-5">
+
               <DegreeProgress
-                completedCourses={settings.completed_courses}
+                completedCourses={
+                  settings.completed_courses
+                }
               />
 
               {error && (
+
                 <div
                   role="alert"
-                  className="rounded-lg bg-red-50 p-4 text-sm text-red-700"
+                  className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
                 >
                   {error}
                 </div>
+
               )}
 
               {message && (
+
                 <div
                   role="status"
-                  className="rounded-lg bg-green-50 p-4 text-sm text-green-700"
+                  className="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
                 >
                   {message}
                 </div>
+
               )}
 
               {settingsChanged && (
-                <div className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
-                  Settings have changed. Generate a new
-                  plan to apply them.
+
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+
+                  Your planning preferences have changed.
+                  Generate a new plan to refresh the results.
+
                 </div>
+
+              )}
+
+              {degreeResult && !settingsChanged && (
+
+                <ProjectedProgress
+                  result={degreeResult}
+                />
+
               )}
 
               {plan && generatedSettings ? (
@@ -355,32 +484,32 @@ export default function App() {
 
                   <PlanResults
                     plan={plan}
-                    maxUnits={generatedSettings.max_units}
+                    maxUnits={
+                      generatedSettings.max_units
+                    }
                   />
 
                 </>
 
               ) : (
 
-                <div className="flex min-h-96 flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center">
+                <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
 
-                  <div className="mb-4 rounded-2xl bg-blue-50 p-5">
+                  <GraduationCap
+                    size={44}
+                    className="mx-auto mb-4 text-slate-300"
+                  />
 
-                    <GraduationCap
-                      size={40}
-                      className="text-uci-light-blue"
-                    />
-
-                  </div>
-
-                  <h2 className="text-xl font-bold text-uci-blue">
-                    Your academic journey starts here
+                  <h2 className="font-semibold text-uci-blue">
+                    Your academic plan starts here
                   </h2>
 
-                  <p className="mt-2 max-w-sm text-sm text-slate-500">
-                    Select your completed courses and
-                    configure your preferences to generate
-                    a personalized academic schedule.
+                  <p className="mx-auto mt-2 max-w-sm text-sm text-slate-500">
+
+                    Select your completed courses,
+                    configure your preferences, and
+                    generate your academic roadmap.
+
                   </p>
 
                 </div>
@@ -393,14 +522,18 @@ export default function App() {
 
         )}
 
-        <footer className="mt-10 text-center text-xs text-slate-400">
+        <footer className="mt-12 border-t border-slate-200 pt-5 text-center text-xs text-slate-400">
+
           AnteaterPlan is an independent academic planning
-          tool using a limited demonstration catalog.
-          Not an official UCI advising service.
+          project using a partial demonstration catalog.
+          Not an official UC Irvine advising service.
+
         </footer>
 
       </main>
 
     </div>
+
   )
+
 }

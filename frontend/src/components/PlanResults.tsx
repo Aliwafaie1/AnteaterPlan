@@ -81,7 +81,7 @@ export default function PlanResults({
 
           <CheckCircle2 size={20} />
 
-          All remaining catalog courses scheduled.
+          All selected and required courses scheduled.
 
         </div>
 
