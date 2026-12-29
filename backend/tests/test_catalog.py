@@ -4,16 +4,22 @@ import pytest
 
 from app.domain.catalog import CourseCatalog
 from app.domain.course import Course
+from pathlib import Path
 
+FIXTURE_CATALOG_PATH = (
+    Path(__file__).resolve().parent
+    / "fixtures"
+    / "courses.json"
+)
 
 def test_load_catalog():
-    catalog = CourseCatalog.from_json()
+    catalog = CourseCatalog.from_json(FIXTURE_CATALOG_PATH)
 
     assert len(catalog.get_all_courses()) == 5
 
 
 def test_get_course():
-    catalog = CourseCatalog.from_json()
+    catalog = CourseCatalog.from_json(FIXTURE_CATALOG_PATH)
 
     course = catalog.get_course("ICS 31")
 
@@ -22,13 +28,13 @@ def test_get_course():
 
 
 def test_unknown_course():
-    catalog = CourseCatalog.from_json()
+    catalog = CourseCatalog.from_json(FIXTURE_CATALOG_PATH)
 
     assert catalog.get_course("UNKNOWN") is None
 
 
 def test_search_by_code():
-    catalog = CourseCatalog.from_json()
+    catalog = CourseCatalog.from_json(FIXTURE_CATALOG_PATH)
 
     results = catalog.search("ics 31")
 
@@ -37,7 +43,7 @@ def test_search_by_code():
 
 
 def test_search_by_title():
-    catalog = CourseCatalog.from_json()
+    catalog = CourseCatalog.from_json(FIXTURE_CATALOG_PATH)
 
     results = catalog.search("organization")
 
@@ -46,7 +52,7 @@ def test_search_by_title():
 
 
 def test_search_no_results():
-    catalog = CourseCatalog.from_json()
+    catalog = CourseCatalog.from_json(FIXTURE_CATALOG_PATH)
 
     assert catalog.search("nonexistent") == []
 

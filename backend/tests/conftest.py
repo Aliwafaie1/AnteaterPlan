@@ -72,3 +72,53 @@ def db_client(db_session):
             yield client
     finally:
         app.dependency_overrides.pop(get_db, None)
+
+
+from pathlib import Path
+
+from app.domain.catalog import CourseCatalog
+from app.domain.degree_catalog import DegreeCatalog
+
+import app.api.courses as courses_api
+import app.api.degrees as degrees_api
+import app.services.planning as planning_service
+import app.services.degree_planning as degree_planning_service
+
+
+FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures"
+
+
+@pytest.fixture(autouse=True)
+def isolate_academic_catalogs(monkeypatch):
+
+    course_catalog = CourseCatalog.from_json(
+        FIXTURES_DIR / "courses.json"
+    )
+
+    degree_catalog = DegreeCatalog.from_directory(
+        FIXTURES_DIR / "degrees"
+    )
+
+    monkeypatch.setattr(
+        courses_api,
+        "catalog",
+        course_catalog,
+    )
+
+    monkeypatch.setattr(
+        planning_service,
+        "catalog",
+        course_catalog,
+    )
+
+    monkeypatch.setattr(
+        degree_planning_service,
+        "catalog",
+        course_catalog,
+    )
+
+    monkeypatch.setattr(
+        degrees_api,
+        "catalog",
+        degree_catalog,
+    )
