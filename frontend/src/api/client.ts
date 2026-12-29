@@ -6,6 +6,8 @@ import type {
   SavedPlan,
   DegreeProgram,
   DegreeAudit,
+  DegreePlanRequest,
+  DegreePlanResponse,
 } from '../types'
 
 const API_URL =
@@ -29,9 +31,18 @@ async function request<T>(
   )
 
   if (!response.ok) {
-    throw new Error(
-      `API request failed: ${response.status}`
-    )
+
+    const body = await response.json().catch(() => null)
+
+    const detail = body?.detail
+
+    const message =
+      typeof detail === 'string'
+        ? detail
+        : `API request failed: ${response.status}`
+
+    throw new Error(message)
+
   }
 
   if (response.status === 204) {
@@ -149,6 +160,21 @@ export const api = {
         body: JSON.stringify({
           completed_courses: completedCourses,
         }),
+      }
+    )
+
+  },
+
+  generateDegreePlan(
+    programId: string,
+    payload: DegreePlanRequest
+  ) {
+
+    return request<DegreePlanResponse>(
+      `/degrees/${encodeURIComponent(programId)}/plan`,
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
       }
     )
 
