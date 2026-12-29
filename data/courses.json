@@ -1,43 +1,87 @@
 
 [
-    {
-        "code": "ICS 31",
-        "title": "Introduction to Programming",
-        "units": 4,
-        "prerequisites": [],
-        "alternative_prerequisites": [],
-        "offered_quarters": ["Fall", "Winter", "Spring"]
-    },
-    {
-        "code": "ICS 32",
-        "title": "Programming with Software Libraries",
-        "units": 4,
-        "prerequisites": ["ICS 31"],
-        "alternative_prerequisites": [],
-        "offered_quarters": ["Fall", "Winter", "Spring"]
-    },
-    {
-        "code": "ICS 33",
-        "title": "Intermediate Programming",
-        "units": 4,
-        "prerequisites": [],
-        "alternative_prerequisites": [["ICS 32", "ICS H32"]],
-        "offered_quarters": ["Fall", "Winter", "Spring"]
-    },
-    {
-        "code": "ICS 45C",
-        "title": "Programming in C/C++ as a Second Language",
-        "units": 4,
-        "prerequisites": [],
-        "alternative_prerequisites": [["ICS 33", "EECS 40"]],
-        "offered_quarters": ["Fall", "Winter", "Spring"]
-    },
-    {
-        "code": "ICS 51",
-        "title": "Introductory Computer Organization",
-        "units": 6,
-        "prerequisites": ["ICS 33", "ICS 6B"],
-        "alternative_prerequisites": [],
-        "offered_quarters": ["Fall", "Winter", "Spring"]
-    }
+  {
+    "code": "ICS 6B",
+    "title": "Boolean Logic and Discrete Structures",
+    "units": 4,
+    "prerequisites": [],
+    "alternative_prerequisites": [],
+    "offered_quarters": ["Fall", "Winter", "Spring"]
+  },
+  {
+    "code": "ICS 6D",
+    "title": "Discrete Mathematics for Computer Science",
+    "units": 4,
+    "prerequisites": [],
+    "alternative_prerequisites": [],
+    "offered_quarters": ["Fall", "Winter", "Spring"]
+  },
+  {
+    "code": "ICS 31",
+    "title": "Introduction to Programming",
+    "units": 4,
+    "prerequisites": [],
+    "alternative_prerequisites": [],
+    "offered_quarters": ["Fall", "Winter", "Spring"]
+  },
+  {
+    "code": "ICS 32",
+    "title": "Programming with Software Libraries",
+    "units": 4,
+    "prerequisites": ["ICS 31"],
+    "alternative_prerequisites": [],
+    "offered_quarters": ["Fall", "Winter", "Spring"]
+  },
+  {
+    "code": "ICS 33",
+    "title": "Intermediate Programming",
+    "units": 4,
+    "prerequisites": [],
+    "alternative_prerequisites": [
+      ["ICS 32", "ICS H32"]
+    ],
+    "offered_quarters": ["Fall", "Winter", "Spring"]
+  },
+  {
+    "code": "ICS 45C",
+    "title": "Programming in C/C++ as a Second Language",
+    "units": 4,
+    "prerequisites": [],
+    "alternative_prerequisites": [
+      ["ICS 33", "EECS 40"]
+    ],
+    "offered_quarters": ["Fall", "Winter", "Spring"]
+  },
+  {
+    "code": "ICS 45J",
+    "title": "Programming in Java as a Second Language",
+    "units": 4,
+    "prerequisites": ["ICS 33"],
+    "alternative_prerequisites": [],
+    "offered_quarters": ["Fall", "Winter", "Spring"]
+  },
+  {
+    "code": "ICS 46",
+    "title": "Data Structure Implementation and Analysis",
+    "units": 4,
+    "prerequisites": ["ICS 33", "ICS 45C"],
+    "alternative_prerequisites": [],
+    "offered_quarters": ["Fall", "Winter", "Spring"]
+  },
+  {
+    "code": "ICS 51",
+    "title": "Introductory Computer Organization",
+    "units": 6,
+    "prerequisites": ["ICS 33", "ICS 6B"],
+    "alternative_prerequisites": [],
+    "offered_quarters": ["Fall", "Winter", "Spring"]
+  },
+  {
+    "code": "ICS 53",
+    "title": "Principles in System Design",
+    "units": 6,
+    "prerequisites": ["ICS 46", "ICS 51"],
+    "alternative_prerequisites": [],
+    "offered_quarters": ["Fall", "Winter", "Spring"]
+  }
 ]
