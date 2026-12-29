@@ -5,27 +5,34 @@ import {
   LoaderCircle,
 } from 'lucide-react'
 
-import { useDegreeAudit } from '../hooks/useDegreeAudit'
-
 import RequirementCard from './RequirementCard'
 
+import { useDegreeAudit } from '../hooks/useDegreeAudit'
+
+
 interface DegreeProgressProps {
+  programId: string
   completedCourses: string[]
 }
 
-const PROGRAM_ID = 'cs-intelligent-systems'
 
 export default function DegreeProgress({
+  programId,
   completedCourses,
 }: DegreeProgressProps) {
 
-  const { audit, loading, error } = useDegreeAudit(
-    PROGRAM_ID,
+  const { audit, error, loading } = useDegreeAudit(
+    programId,
     completedCourses
   )
 
+  if (!programId) {
+    return null
+  }
+
   return (
-    <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
+
+    <section className="space-y-5 rounded-xl border border-slate-200 bg-white p-5">
 
       <div className="flex items-center gap-3">
 
@@ -45,86 +52,97 @@ export default function DegreeProgress({
           </h2>
 
           <p className="text-xs text-slate-500">
-            Computer Science — Intelligent Systems
+            Track your academic requirements
           </p>
 
         </div>
 
       </div>
 
-      <p className="rounded-lg bg-amber-50 p-3 text-xs text-amber-800">
-        Partial demonstration requirements.
-        Not an official graduation eligibility audit.
-      </p>
 
       {loading && (
 
         <div
           role="status"
-          className="flex items-center gap-2 py-4 text-sm text-slate-500"
+          className="flex items-center justify-center gap-2 py-8 text-sm text-slate-500"
         >
 
           <LoaderCircle
-            size={18}
-            className="animate-spin"
+            size={20}
+            className="animate-spin text-uci-light-blue"
           />
 
-          Evaluating degree progress...
+          Evaluating degree requirements...
 
         </div>
 
       )}
+
 
       {error && (
 
         <div
           role="alert"
-          className="rounded-lg bg-red-50 p-3 text-sm text-red-700"
+          className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
         >
+
           {error}
+
         </div>
 
       )}
 
-      {audit && (
+
+      {audit && !loading && !error && (
 
         <>
 
-          <div className="rounded-xl bg-slate-50 p-4">
+          <div className="space-y-1">
 
-            <div className="flex items-end justify-between">
+            <h3 className="font-semibold text-uci-blue">
+              {audit.program_name}
+            </h3>
 
-              <div>
+            <p className="text-sm text-slate-500">
+              {audit.specialization}
+            </p>
 
-                <p className="text-3xl font-bold text-uci-blue">
-                  {audit.progress_percentage.toFixed(1)}%
-                </p>
+            <p className="text-xs text-slate-400">
+              Catalog: {audit.catalog_year}
+            </p>
 
-                <p className="text-xs text-slate-500">
-                  Requirement groups satisfied
-                </p>
+          </div>
 
-              </div>
 
-              <span className="text-sm font-semibold text-uci-light-blue">
-                {audit.satisfied_requirements}
-                {' / '}
-                {audit.total_requirements}
+          <div className="space-y-3 rounded-xl bg-slate-50 p-4">
+
+            <div className="flex items-center justify-between">
+
+              <span className="text-sm font-medium text-slate-600">
+                Overall modeled progress
+              </span>
+
+              <span className="text-2xl font-bold text-uci-blue">
+                {audit.progress_percentage.toFixed(1)}%
               </span>
 
             </div>
 
             <div
               role="progressbar"
-              aria-label="Requirement groups satisfied"
+              aria-label="Degree requirement progress"
+              aria-valuenow={audit.progress_percentage}
               aria-valuemin={0}
               aria-valuemax={100}
-              aria-valuenow={audit.progress_percentage}
-              className="mt-4 h-2 overflow-hidden rounded-full bg-slate-200"
+              className="h-3 overflow-hidden rounded-full bg-slate-200"
             >
 
               <div
-                className="h-full rounded-full bg-uci-light-blue transition-all"
+                className={`h-full rounded-full transition-all duration-500 ${
+                  audit.is_complete
+                    ? 'bg-green-500'
+                    : 'bg-uci-light-blue'
+                }`}
                 style={{
                   width: `${audit.progress_percentage}%`,
                 }}
@@ -132,30 +150,50 @@ export default function DegreeProgress({
 
             </div>
 
+            <p className="text-xs text-slate-500">
+
+              {audit.satisfied_requirements} of{' '}
+              {audit.total_requirements} requirement groups satisfied
+
+            </p>
+
           </div>
+
 
           {audit.is_complete && (
 
-            <div className="flex items-center gap-2 rounded-lg bg-green-50 p-3 text-sm text-green-700">
+            <div className="flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 p-3 text-sm font-medium text-green-700">
 
-              <CheckCircle2 size={20} />
+              <CheckCircle2
+                size={20}
+                className="shrink-0"
+              />
 
-              All modeled requirements satisfied.
+              All modeled degree requirements satisfied.
 
             </div>
 
           )}
 
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
 
-            {audit.requirements.map(requirement => (
+          <div className="space-y-3">
 
-              <RequirementCard
-                key={requirement.id}
-                requirement={requirement}
-              />
+            <h3 className="text-sm font-semibold text-uci-blue">
+              Degree requirements
+            </h3>
 
-            ))}
+            <div className="grid gap-3 sm:grid-cols-2">
+
+              {audit.requirements.map(requirement => (
+
+                <RequirementCard
+                  key={requirement.id}
+                  requirement={requirement}
+                />
+
+              ))}
+
+            </div>
 
           </div>
 
@@ -163,6 +201,18 @@ export default function DegreeProgress({
 
       )}
 
+
+      <p className="text-xs leading-relaxed text-slate-400">
+
+        Degree progress is calculated using modeled requirement
+        groups, not total graduation credits. The current
+        academic catalog is partial and does not represent
+        official graduation eligibility.
+
+      </p>
+
     </section>
+
   )
+
 }
