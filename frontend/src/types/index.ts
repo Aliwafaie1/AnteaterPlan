@@ -16,6 +16,7 @@ export interface PlanRequest {
   start_year: number
   max_units: number
   max_quarters: number
+  target_courses?: string[] | null
 }
 
 export interface QuarterPlan {
@@ -77,4 +78,20 @@ export interface DegreeAudit {
   satisfied_requirements: number
   progress_percentage: number
   is_complete: boolean
+}
+
+
+export type PlanningMode = 'catalog' | 'degree'
+
+export type DegreePlanRequest = Omit<
+  PlanRequest,
+  'target_courses'
+>
+
+export interface DegreePlanResponse {
+  program_id: string
+  target_courses: string[]
+  current_audit: DegreeAudit
+  projected_audit: DegreeAudit
+  plan: AcademicPlan
 }
