@@ -1,4 +1,3 @@
-
 [
   {
     "code": "ICS 6B",
@@ -6,7 +5,11 @@
     "units": 4,
     "prerequisites": [],
     "alternative_prerequisites": [],
-    "offered_quarters": ["Fall", "Winter", "Spring"]
+    "offered_quarters": [
+      "Fall",
+      "Winter",
+      "Spring"
+    ]
   },
   {
     "code": "ICS 6D",
@@ -14,7 +17,11 @@
     "units": 4,
     "prerequisites": [],
     "alternative_prerequisites": [],
-    "offered_quarters": ["Fall", "Winter", "Spring"]
+    "offered_quarters": [
+      "Fall",
+      "Winter",
+      "Spring"
+    ]
   },
   {
     "code": "ICS 31",
@@ -22,15 +29,25 @@
     "units": 4,
     "prerequisites": [],
     "alternative_prerequisites": [],
-    "offered_quarters": ["Fall", "Winter", "Spring"]
+    "offered_quarters": [
+      "Fall",
+      "Winter",
+      "Spring"
+    ]
   },
   {
     "code": "ICS 32",
     "title": "Programming with Software Libraries",
     "units": 4,
-    "prerequisites": ["ICS 31"],
+    "prerequisites": [
+      "ICS 31"
+    ],
     "alternative_prerequisites": [],
-    "offered_quarters": ["Fall", "Winter", "Spring"]
+    "offered_quarters": [
+      "Fall",
+      "Winter",
+      "Spring"
+    ]
   },
   {
     "code": "ICS 33",
@@ -38,9 +55,16 @@
     "units": 4,
     "prerequisites": [],
     "alternative_prerequisites": [
-      ["ICS 32", "ICS H32"]
+      [
+        "ICS 32",
+        "ICS H32"
+      ]
     ],
-    "offered_quarters": ["Fall", "Winter", "Spring"]
+    "offered_quarters": [
+      "Fall",
+      "Winter",
+      "Spring"
+    ]
   },
   {
     "code": "ICS 45C",
@@ -48,41 +72,75 @@
     "units": 4,
     "prerequisites": [],
     "alternative_prerequisites": [
-      ["ICS 33", "EECS 40"]
+      [
+        "ICS 33",
+        "EECS 40"
+      ]
     ],
-    "offered_quarters": ["Fall", "Winter", "Spring"]
+    "offered_quarters": [
+      "Fall",
+      "Winter",
+      "Spring"
+    ]
   },
   {
     "code": "ICS 45J",
     "title": "Programming in Java as a Second Language",
     "units": 4,
-    "prerequisites": ["ICS 33"],
+    "prerequisites": [
+      "ICS 33"
+    ],
     "alternative_prerequisites": [],
-    "offered_quarters": ["Fall", "Winter", "Spring"]
+    "offered_quarters": [
+      "Fall",
+      "Winter",
+      "Spring"
+    ]
   },
   {
     "code": "ICS 46",
     "title": "Data Structure Implementation and Analysis",
     "units": 4,
-    "prerequisites": ["ICS 33", "ICS 45C"],
+    "prerequisites": [
+      "ICS 33",
+      "ICS 45C"
+    ],
     "alternative_prerequisites": [],
-    "offered_quarters": ["Fall", "Winter", "Spring"]
+    "offered_quarters": [
+      "Fall",
+      "Winter",
+      "Spring"
+    ]
   },
   {
     "code": "ICS 51",
     "title": "Introductory Computer Organization",
     "units": 6,
-    "prerequisites": ["ICS 33", "ICS 6B"],
+    "prerequisites": [
+      "ICS 33",
+      "ICS 6B"
+    ],
     "alternative_prerequisites": [],
-    "offered_quarters": ["Fall", "Winter", "Spring"]
+    "offered_quarters": [
+      "Fall",
+      "Winter",
+      "Spring"
+    ]
   },
   {
     "code": "ICS 53",
     "title": "Principles in System Design",
     "units": 6,
-    "prerequisites": ["ICS 46", "ICS 51"],
+    "prerequisites": [
+      "ICS 46",
+      "ICS 51"
+    ],
     "alternative_prerequisites": [],
-    "offered_quarters": ["Fall", "Winter", "Spring"]
+    "offered_quarters": [
+      "Fall",
+      "Winter",
+      "Spring"
+    ]
   },
   {
     "code": "MATH 2A",
@@ -90,47 +148,81 @@
     "units": 4,
     "prerequisites": [],
     "alternative_prerequisites": [],
-    "offered_quarters": ["Fall", "Winter", "Spring"]
+    "offered_quarters": [
+      "Fall",
+      "Winter",
+      "Spring"
+    ]
   },
   {
     "code": "MATH 2B",
     "title": "Single-Variable Calculus II",
     "units": 4,
-    "prerequisites": ["MATH 2A"],
+    "prerequisites": [
+      "MATH 2A"
+    ],
     "alternative_prerequisites": [],
-    "offered_quarters": ["Fall", "Winter", "Spring"]
+    "offered_quarters": [
+      "Fall",
+      "Winter",
+      "Spring"
+    ]
   },
   {
     "code": "MATH 2D",
     "title": "Multivariable Calculus I",
     "units": 4,
-    "prerequisites": ["MATH 2B"],
+    "prerequisites": [
+      "MATH 2B"
+    ],
     "alternative_prerequisites": [],
-    "offered_quarters": ["Fall", "Winter", "Spring"]
+    "offered_quarters": [
+      "Fall",
+      "Winter",
+      "Spring"
+    ]
   },
   {
     "code": "MATH 2E",
     "title": "Multivariable Calculus II",
     "units": 4,
-    "prerequisites": ["MATH 2D"],
+    "prerequisites": [
+      "MATH 2D"
+    ],
     "alternative_prerequisites": [],
-    "offered_quarters": ["Fall", "Winter", "Spring"]
+    "offered_quarters": [
+      "Fall",
+      "Winter",
+      "Spring"
+    ]
   },
   {
     "code": "MATH 3A",
     "title": "Introduction to Linear Algebra",
     "units": 4,
-    "prerequisites": ["MATH 2B"],
+    "prerequisites": [
+      "MATH 2B"
+    ],
     "alternative_prerequisites": [],
-    "offered_quarters": ["Fall", "Winter", "Spring"]
+    "offered_quarters": [
+      "Fall",
+      "Winter",
+      "Spring"
+    ]
   },
   {
     "code": "STATS 67",
     "title": "Introduction to Probability and Statistics for Computer Science",
     "units": 4,
-    "prerequisites": ["MATH 2B"],
+    "prerequisites": [
+      "MATH 2B"
+    ],
     "alternative_prerequisites": [],
-    "offered_quarters": ["Fall", "Winter", "Spring"]
+    "offered_quarters": [
+      "Fall",
+      "Winter",
+      "Spring"
+    ]
   },
   {
     "code": "STATS 120A",
@@ -142,31 +234,54 @@
       "MATH 2D"
     ],
     "alternative_prerequisites": [],
-    "offered_quarters": ["Fall", "Winter", "Spring"]
+    "offered_quarters": [
+      "Fall",
+      "Winter",
+      "Spring"
+    ]
   },
   {
     "code": "STATS 120B",
     "title": "Introduction to Probability and Statistics II",
     "units": 4,
-    "prerequisites": ["STATS 120A"],
+    "prerequisites": [
+      "STATS 120A"
+    ],
     "alternative_prerequisites": [],
-    "offered_quarters": ["Fall", "Winter", "Spring"]
+    "offered_quarters": [
+      "Fall",
+      "Winter",
+      "Spring"
+    ]
   },
   {
     "code": "STATS 120C",
     "title": "Introduction to Probability and Statistics III",
     "units": 4,
-    "prerequisites": ["STATS 120B", "MATH 3A"],
+    "prerequisites": [
+      "STATS 120B",
+      "MATH 3A"
+    ],
     "alternative_prerequisites": [],
-    "offered_quarters": ["Fall", "Winter", "Spring"]
+    "offered_quarters": [
+      "Fall",
+      "Winter",
+      "Spring"
+    ]
   },
   {
     "code": "STATS 115",
     "title": "Introduction to Bayesian Data Analysis",
     "units": 4,
-    "prerequisites": ["STATS 120C"],
+    "prerequisites": [
+      "STATS 120C"
+    ],
     "alternative_prerequisites": [],
-    "offered_quarters": ["Fall", "Winter", "Spring"]
+    "offered_quarters": [
+      "Fall",
+      "Winter",
+      "Spring"
+    ]
   },
   {
     "code": "CS 116",
@@ -179,15 +294,25 @@
       "ICS 46"
     ],
     "alternative_prerequisites": [],
-    "offered_quarters": ["Fall", "Winter", "Spring"]
+    "offered_quarters": [
+      "Fall",
+      "Winter",
+      "Spring"
+    ]
   },
   {
     "code": "CS 152",
     "title": "Computer Architecture",
     "units": 4,
-    "prerequisites": ["ICS 51"],
+    "prerequisites": [
+      "ICS 51"
+    ],
     "alternative_prerequisites": [],
-    "offered_quarters": ["Fall", "Winter", "Spring"]
+    "offered_quarters": [
+      "Fall",
+      "Winter",
+      "Spring"
+    ]
   },
   {
     "code": "CS 161",
@@ -200,7 +325,11 @@
       "MATH 2B"
     ],
     "alternative_prerequisites": [],
-    "offered_quarters": ["Fall", "Winter", "Spring"]
+    "offered_quarters": [
+      "Fall",
+      "Winter",
+      "Spring"
+    ]
   },
   {
     "code": "CS 162",
@@ -213,31 +342,53 @@
       "MATH 2B"
     ],
     "alternative_prerequisites": [],
-    "offered_quarters": ["Fall", "Winter", "Spring"]
+    "offered_quarters": [
+      "Fall",
+      "Winter",
+      "Spring"
+    ]
   },
   {
     "code": "CS 163",
     "title": "Graph Algorithms",
     "units": 4,
-    "prerequisites": ["CS 161"],
+    "prerequisites": [
+      "CS 161"
+    ],
     "alternative_prerequisites": [],
-    "offered_quarters": ["Fall", "Winter", "Spring"]
+    "offered_quarters": [
+      "Fall",
+      "Winter",
+      "Spring"
+    ]
   },
   {
     "code": "CS 164",
     "title": "Computational Geometry",
     "units": 4,
-    "prerequisites": ["CS 161"],
+    "prerequisites": [
+      "CS 161"
+    ],
     "alternative_prerequisites": [],
-    "offered_quarters": ["Fall", "Winter", "Spring"]
+    "offered_quarters": [
+      "Fall",
+      "Winter",
+      "Spring"
+    ]
   },
   {
     "code": "CS 167",
     "title": "Introduction to Applied Cryptography",
     "units": 4,
-    "prerequisites": ["CS 161"],
+    "prerequisites": [
+      "CS 161"
+    ],
     "alternative_prerequisites": [],
-    "offered_quarters": ["Fall", "Winter", "Spring"]
+    "offered_quarters": [
+      "Fall",
+      "Winter",
+      "Spring"
+    ]
   },
   {
     "code": "CS 169",
@@ -249,7 +400,11 @@
       "CS 161"
     ],
     "alternative_prerequisites": [],
-    "offered_quarters": ["Fall", "Winter", "Spring"]
+    "offered_quarters": [
+      "Fall",
+      "Winter",
+      "Spring"
+    ]
   },
   {
     "code": "CS 171",
@@ -262,15 +417,26 @@
       "MATH 2B"
     ],
     "alternative_prerequisites": [],
-    "offered_quarters": ["Fall", "Winter", "Spring"]
+    "offered_quarters": [
+      "Fall",
+      "Winter",
+      "Spring"
+    ]
   },
   {
     "code": "CS 175",
     "title": "Project in Artificial Intelligence",
     "units": 4,
-    "prerequisites": ["CS 171", "CS 178"],
+    "prerequisites": [
+      "CS 171",
+      "CS 178"
+    ],
     "alternative_prerequisites": [],
-    "offered_quarters": ["Fall", "Winter", "Spring"]
+    "offered_quarters": [
+      "Fall",
+      "Winter",
+      "Spring"
+    ]
   },
   {
     "code": "CS 177",
@@ -284,7 +450,11 @@
       "STATS 67"
     ],
     "alternative_prerequisites": [],
-    "offered_quarters": ["Fall", "Winter", "Spring"]
+    "offered_quarters": [
+      "Fall",
+      "Winter",
+      "Spring"
+    ]
   },
   {
     "code": "CS 178",
@@ -298,14 +468,84 @@
       "STATS 67"
     ],
     "alternative_prerequisites": [],
-    "offered_quarters": ["Fall", "Winter", "Spring"]
+    "offered_quarters": [
+      "Fall",
+      "Winter",
+      "Spring"
+    ]
   },
   {
     "code": "CS 179",
     "title": "Algorithms for Probabilistic and Deterministic Graphical Models",
     "units": 4,
-    "prerequisites": ["CS 171"],
+    "prerequisites": [
+      "CS 171"
+    ],
     "alternative_prerequisites": [],
-    "offered_quarters": ["Fall", "Winter", "Spring"]
+    "offered_quarters": [
+      "Fall",
+      "Winter",
+      "Spring"
+    ]
+  },
+  {
+    "code": "STATS 110",
+    "title": "Statistical Methods for Data Analysis I",
+    "units": 4,
+    "prerequisites": [],
+    "alternative_prerequisites": [
+      [
+        "STATS 67",
+        "STATS 120C"
+      ]
+    ],
+    "offered_quarters": [
+      "Fall",
+      "Winter",
+      "Spring"
+    ]
+  },
+  {
+    "code": "STATS 111",
+    "title": "Statistical Methods for Data Analysis II",
+    "units": 4,
+    "prerequisites": [
+      "STATS 110"
+    ],
+    "alternative_prerequisites": [],
+    "offered_quarters": [
+      "Fall",
+      "Winter",
+      "Spring"
+    ]
+  },
+  {
+    "code": "STATS 112",
+    "title": "Statistical Methods for Data Analysis III",
+    "units": 4,
+    "prerequisites": [
+      "STATS 111"
+    ],
+    "alternative_prerequisites": [],
+    "offered_quarters": [
+      "Fall",
+      "Winter",
+      "Spring"
+    ]
+  },
+  {
+    "code": "STATS 140",
+    "title": "Multivariate Statistical Methods",
+    "units": 4,
+    "prerequisites": [
+      "STATS 120C",
+      "MATH 3A"
+    ],
+    "alternative_prerequisites": [],
+    "offered_quarters": [
+      "Fall",
+      "Winter",
+      "Spring"
+    ]
   }
 ]
