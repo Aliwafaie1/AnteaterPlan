@@ -83,5 +83,89 @@
     "prerequisites": ["ICS 46", "ICS 51"],
     "alternative_prerequisites": [],
     "offered_quarters": ["Fall", "Winter", "Spring"]
+  },
+  {
+    "code": "MATH 2A",
+    "title": "Single-Variable Calculus I",
+    "units": 4,
+    "prerequisites": [],
+    "alternative_prerequisites": [],
+    "offered_quarters": ["Fall", "Winter", "Spring"]
+  },
+  {
+    "code": "MATH 2B",
+    "title": "Single-Variable Calculus II",
+    "units": 4,
+    "prerequisites": ["MATH 2A"],
+    "alternative_prerequisites": [],
+    "offered_quarters": ["Fall", "Winter", "Spring"]
+  },
+  {
+    "code": "MATH 2D",
+    "title": "Multivariable Calculus I",
+    "units": 4,
+    "prerequisites": ["MATH 2B"],
+    "alternative_prerequisites": [],
+    "offered_quarters": ["Fall", "Winter", "Spring"]
+  },
+  {
+    "code": "MATH 2E",
+    "title": "Multivariable Calculus II",
+    "units": 4,
+    "prerequisites": ["MATH 2D"],
+    "alternative_prerequisites": [],
+    "offered_quarters": ["Fall", "Winter", "Spring"]
+  },
+  {
+    "code": "MATH 3A",
+    "title": "Introduction to Linear Algebra",
+    "units": 4,
+    "prerequisites": ["MATH 2B"],
+    "alternative_prerequisites": [],
+    "offered_quarters": ["Fall", "Winter", "Spring"]
+  },
+  {
+    "code": "STATS 67",
+    "title": "Introduction to Probability and Statistics for Computer Science",
+    "units": 4,
+    "prerequisites": ["MATH 2B"],
+    "alternative_prerequisites": [],
+    "offered_quarters": ["Fall", "Winter", "Spring"]
+  },
+  {
+    "code": "STATS 120A",
+    "title": "Introduction to Probability and Statistics I",
+    "units": 4,
+    "prerequisites": [
+      "MATH 2A",
+      "MATH 2B",
+      "MATH 2D"
+    ],
+    "alternative_prerequisites": [],
+    "offered_quarters": ["Fall", "Winter", "Spring"]
+  },
+  {
+    "code": "STATS 120B",
+    "title": "Introduction to Probability and Statistics II",
+    "units": 4,
+    "prerequisites": ["STATS 120A"],
+    "alternative_prerequisites": [],
+    "offered_quarters": ["Fall", "Winter", "Spring"]
+  },
+  {
+    "code": "STATS 120C",
+    "title": "Introduction to Probability and Statistics III",
+    "units": 4,
+    "prerequisites": ["STATS 120B", "MATH 3A"],
+    "alternative_prerequisites": [],
+    "offered_quarters": ["Fall", "Winter", "Spring"]
+  },
+  {
+    "code": "STATS 115",
+    "title": "Introduction to Bayesian Data Analysis",
+    "units": 4,
+    "prerequisites": ["STATS 120C"],
+    "alternative_prerequisites": [],
+    "offered_quarters": ["Fall", "Winter", "Spring"]
   }
 ]
