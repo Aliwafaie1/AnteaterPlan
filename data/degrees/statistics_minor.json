@@ -1,0 +1,47 @@
+
+{
+  "id": "statistics-minor",
+  "name": "Statistics, Minor (Partial)",
+  "specialization": "Statistics",
+  "catalog_year": "2026-2027 (Partial Model)",
+  "requirements": [
+    {
+      "id": "linear-algebra",
+      "name": "Linear Algebra",
+      "courses": [
+        "MATH 3A"
+      ],
+      "minimum_courses": 1
+    },
+    {
+      "id": "statistical-methods",
+      "name": "Statistical Methods for Data Analysis",
+      "courses": [
+        "STATS 110",
+        "STATS 111"
+      ],
+      "minimum_courses": 2
+    },
+    {
+      "id": "probability-sequence",
+      "name": "Probability and Statistics Sequence",
+      "courses": [
+        "STATS 120A",
+        "STATS 120B",
+        "STATS 120C"
+      ],
+      "minimum_courses": 3
+    },
+    {
+      "id": "statistics-elective",
+      "name": "Statistics Elective (Modeled Options)",
+      "courses": [
+        "ICS 31",
+        "STATS 112",
+        "STATS 115",
+        "STATS 140"
+      ],
+      "minimum_courses": 1
+    }
+  ]
+}
