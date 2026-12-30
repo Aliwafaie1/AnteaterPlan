@@ -20,8 +20,15 @@ DEPARTMENT_ALIASES = {
 }
 
 
-COURSE_PATTERN = re.compile(
-    r"^([A-Z0-9&]+?)(H?\d+[A-Z]*)$"
+COURSE_NUMBER_PATTERN = re.compile(
+    r"^H?\d+[A-Z]*$"
+)
+
+
+DEPARTMENT_PREFIXES = sorted(
+    DEPARTMENT_ALIASES,
+    key=len,
+    reverse=True,
 )
 
 
@@ -35,19 +42,21 @@ def normalize_course_code(code: str) -> str:
         cleaned,
     )
 
-    match = COURSE_PATTERN.fullmatch(compact)
+    for prefix in DEPARTMENT_PREFIXES:
 
-    if match is None:
-        return cleaned
+        if not compact.startswith(prefix):
 
-    department, number = match.groups()
+            continue
 
-    department = DEPARTMENT_ALIASES.get(
-        department,
-        department,
-    )
+        number = compact[len(prefix):]
 
-    return f"{department} {number}"
+        if COURSE_NUMBER_PATTERN.fullmatch(number):
+
+            department = DEPARTMENT_ALIASES[prefix]
+
+            return f"{department} {number}"
+
+    return cleaned
 
 
 def normalize_course_codes(
