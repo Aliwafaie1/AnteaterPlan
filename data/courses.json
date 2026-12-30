@@ -167,5 +167,145 @@
     "prerequisites": ["STATS 120C"],
     "alternative_prerequisites": [],
     "offered_quarters": ["Fall", "Winter", "Spring"]
+  },
+  {
+    "code": "CS 116",
+    "title": "Computational Photography and Vision",
+    "units": 4,
+    "prerequisites": [
+      "ICS 6D",
+      "MATH 3A",
+      "MATH 2B",
+      "ICS 46"
+    ],
+    "alternative_prerequisites": [],
+    "offered_quarters": ["Fall", "Winter", "Spring"]
+  },
+  {
+    "code": "CS 152",
+    "title": "Computer Architecture",
+    "units": 4,
+    "prerequisites": ["ICS 51"],
+    "alternative_prerequisites": [],
+    "offered_quarters": ["Fall", "Winter", "Spring"]
+  },
+  {
+    "code": "CS 161",
+    "title": "Design and Analysis of Algorithms",
+    "units": 4,
+    "prerequisites": [
+      "ICS 46",
+      "ICS 6B",
+      "ICS 6D",
+      "MATH 2B"
+    ],
+    "alternative_prerequisites": [],
+    "offered_quarters": ["Fall", "Winter", "Spring"]
+  },
+  {
+    "code": "CS 162",
+    "title": "Formal Languages and Automata",
+    "units": 4,
+    "prerequisites": [
+      "ICS 46",
+      "ICS 6B",
+      "ICS 6D",
+      "MATH 2B"
+    ],
+    "alternative_prerequisites": [],
+    "offered_quarters": ["Fall", "Winter", "Spring"]
+  },
+  {
+    "code": "CS 163",
+    "title": "Graph Algorithms",
+    "units": 4,
+    "prerequisites": ["CS 161"],
+    "alternative_prerequisites": [],
+    "offered_quarters": ["Fall", "Winter", "Spring"]
+  },
+  {
+    "code": "CS 164",
+    "title": "Computational Geometry",
+    "units": 4,
+    "prerequisites": ["CS 161"],
+    "alternative_prerequisites": [],
+    "offered_quarters": ["Fall", "Winter", "Spring"]
+  },
+  {
+    "code": "CS 167",
+    "title": "Introduction to Applied Cryptography",
+    "units": 4,
+    "prerequisites": ["CS 161"],
+    "alternative_prerequisites": [],
+    "offered_quarters": ["Fall", "Winter", "Spring"]
+  },
+  {
+    "code": "CS 169",
+    "title": "Introduction to Optimization",
+    "units": 4,
+    "prerequisites": [
+      "MATH 3A",
+      "MATH 2B",
+      "CS 161"
+    ],
+    "alternative_prerequisites": [],
+    "offered_quarters": ["Fall", "Winter", "Spring"]
+  },
+  {
+    "code": "CS 171",
+    "title": "Introduction to Artificial Intelligence",
+    "units": 4,
+    "prerequisites": [
+      "ICS 46",
+      "ICS 6B",
+      "ICS 6D",
+      "MATH 2B"
+    ],
+    "alternative_prerequisites": [],
+    "offered_quarters": ["Fall", "Winter", "Spring"]
+  },
+  {
+    "code": "CS 175",
+    "title": "Project in Artificial Intelligence",
+    "units": 4,
+    "prerequisites": ["CS 171", "CS 178"],
+    "alternative_prerequisites": [],
+    "offered_quarters": ["Fall", "Winter", "Spring"]
+  },
+  {
+    "code": "CS 177",
+    "title": "Applications of Probability in Computer Science",
+    "units": 4,
+    "prerequisites": [
+      "MATH 2B",
+      "ICS 6B",
+      "ICS 6D",
+      "MATH 3A",
+      "STATS 67"
+    ],
+    "alternative_prerequisites": [],
+    "offered_quarters": ["Fall", "Winter", "Spring"]
+  },
+  {
+    "code": "CS 178",
+    "title": "Machine Learning and Data-Mining",
+    "units": 4,
+    "prerequisites": [
+      "ICS 6B",
+      "ICS 6D",
+      "MATH 3A",
+      "MATH 2B",
+      "STATS 67"
+    ],
+    "alternative_prerequisites": [],
+    "offered_quarters": ["Fall", "Winter", "Spring"]
+  },
+  {
+    "code": "CS 179",
+    "title": "Algorithms for Probabilistic and Deterministic Graphical Models",
+    "units": 4,
+    "prerequisites": ["CS 171"],
+    "alternative_prerequisites": [],
+    "offered_quarters": ["Fall", "Winter", "Spring"]
   }
 ]
