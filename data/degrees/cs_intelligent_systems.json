@@ -3,7 +3,7 @@
   "id": "cs-intelligent-systems",
   "name": "Computer Science, B.S. (Partial)",
   "specialization": "Intelligent Systems",
-  "catalog_year": "Legacy curriculum - partial model",
+  "catalog_year": "2025-2026 (Partial Model)",
   "requirements": [
     {
       "id": "programming-fundamentals",
@@ -27,7 +27,7 @@
     },
     {
       "id": "data-structures",
-      "name": "Data Structures and Algorithms",
+      "name": "Data Structures",
       "courses": [
         "ICS 46"
       ],
@@ -41,6 +41,63 @@
         "ICS 6D"
       ],
       "minimum_courses": 2
+    },
+    {
+      "id": "calculus",
+      "name": "Calculus",
+      "courses": [
+        "MATH 2A",
+        "MATH 2B"
+      ],
+      "minimum_courses": 2
+    },
+    {
+      "id": "linear-algebra",
+      "name": "Linear Algebra",
+      "courses": [
+        "MATH 3A"
+      ],
+      "minimum_courses": 1
+    },
+    {
+      "id": "probability-statistics",
+      "name": "Probability and Statistics",
+      "courses": [
+        "STATS 67"
+      ],
+      "minimum_courses": 1
+    },
+    {
+      "id": "algorithm-design",
+      "name": "Algorithm Design and Analysis",
+      "courses": [
+        "CS 161"
+      ],
+      "minimum_courses": 1
+    },
+    {
+      "id": "intelligent-systems-core",
+      "name": "Intelligent Systems Core",
+      "courses": [
+        "CS 171",
+        "CS 175",
+        "CS 178"
+      ],
+      "minimum_courses": 3
+    },
+    {
+      "id": "intelligent-systems-electives",
+      "name": "Intelligent Systems Electives (Modeled Subset)",
+      "courses": [
+        "CS 116",
+        "CS 162",
+        "CS 163",
+        "CS 164",
+        "CS 169",
+        "CS 177",
+        "CS 179"
+      ],
+      "minimum_courses": 3
     }
   ]
 }
