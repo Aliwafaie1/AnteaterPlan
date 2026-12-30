@@ -3,6 +3,10 @@ from app.domain.course import Course
 from app.domain.degree import DegreeProgram
 from app.domain.resolver import PrerequisiteResolver
 
+from app.domain.course_codes import (
+    normalize_course_codes,
+)
+
 
 class DegreePlanner:
 
@@ -10,7 +14,10 @@ class DegreePlanner:
 
         self.courses = courses
 
-        self.resolver = PrerequisiteResolver(courses)
+        self.resolver = PrerequisiteResolver(
+            courses
+        )
+
 
     def select_targets(
         self,
@@ -18,9 +25,14 @@ class DegreePlanner:
         completed_courses: list[str],
     ) -> list[str]:
 
-        completed = set(completed_courses)
+        completed = set(
+            normalize_course_codes(
+                completed_courses
+            )
+        )
 
         selected: set[str] = set()
+
 
         for requirement in program.requirements:
 
@@ -33,36 +45,51 @@ class DegreePlanner:
 
                 projected = completed | resolved
 
-                if requirement.is_satisfied(projected):
+                if requirement.is_satisfied(
+                    projected
+                ):
+
                     break
 
                 candidates = []
 
-                for code in sorted(requirement.courses):
+
+                for code in sorted(
+                    requirement.courses
+                ):
 
                     if code in projected:
+
                         continue
 
                     try:
 
-                        candidate = self.resolver.resolve(
-                            sorted(selected | {code}),
-                            sorted(completed),
+                        candidate = (
+                            self.resolver.resolve(
+                                sorted(
+                                    selected | {code}
+                                ),
+                                sorted(completed),
+                            )
                         )
 
                     except ValueError:
+
                         continue
 
                     if not candidate - projected:
+
                         continue
 
                     additional_courses = len(
                         candidate - projected
                     )
 
-                    candidates.append(
-                        (additional_courses, code)
-                    )
+                    candidates.append((
+                        additional_courses,
+                        code,
+                    ))
+
 
                 if not candidates:
 
@@ -71,9 +98,13 @@ class DegreePlanner:
                         f"{requirement.name}"
                     )
 
-                _, best_course = min(candidates)
+
+                _, best_course = min(
+                    candidates
+                )
 
                 selected.add(best_course)
+
 
         final_courses = self.resolver.resolve(
             sorted(selected),
@@ -82,11 +113,13 @@ class DegreePlanner:
 
         projected = completed | final_courses
 
+
         if not program.is_complete(projected):
 
             raise ValueError(
                 "Unable to satisfy all modeled "
                 "degree requirements."
             )
+
 
         return sorted(final_courses)
