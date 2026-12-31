@@ -10,13 +10,28 @@ import type {
   DegreePlanResponse,
 } from '../types'
 
-const API_URL =
+import {
+  getLocalPlans,
+  saveLocalPlan,
+  updateLocalPlan,
+  deleteLocalPlan,
+} from '../utils/localPlans'
+
+
+const API_URL = (
   import.meta.env.VITE_API_URL ||
   'http://127.0.0.1:8000/api/v1'
+).replace(/\/+$/, '')
+
+
+interface PublicConfig {
+  saved_plans_enabled: boolean
+}
+
 
 async function request<T>(
   endpoint: string,
-  options?: RequestInit
+  options?: RequestInit,
 ): Promise<T> {
 
   const response = await fetch(
@@ -27,12 +42,14 @@ async function request<T>(
         'Content-Type': 'application/json',
         ...options?.headers,
       },
-    }
+    },
   )
 
   if (!response.ok) {
 
-    const body = await response.json().catch(() => null)
+    const body = await response
+      .json()
+      .catch(() => null)
 
     const detail = body?.detail
 
@@ -46,110 +63,214 @@ async function request<T>(
   }
 
   if (response.status === 204) {
+
     return undefined as T
+
   }
 
   return response.json() as Promise<T>
+
 }
 
+
+let configPromise:
+  Promise<PublicConfig> | undefined
+
+
+function getPublicConfig(): Promise<PublicConfig> {
+
+  if (!configPromise) {
+
+    configPromise = request<PublicConfig>(
+      '/config',
+    ).catch(error => {
+
+      configPromise = undefined
+
+      throw error
+
+    })
+
+  }
+
+  return configPromise
+
+}
+
+
+async function usesServerStorage(): Promise<boolean> {
+
+  const config = await getPublicConfig()
+
+  return config.saved_plans_enabled === true
+
+}
+
+
+function generatePlan(
+  payload: PlanRequest,
+): Promise<AcademicPlan> {
+
+  return request<AcademicPlan>(
+    '/plans/generate',
+    {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    },
+  )
+
+}
+
+
 export const api = {
+
+  getConfig() {
+
+    return getPublicConfig()
+
+  },
+
 
   getCourses(query = '') {
 
     return request<Course[]>(
-      `/courses?q=${encodeURIComponent(query)}`
+      `/courses?q=${encodeURIComponent(query)}`,
     )
 
   },
 
-  generatePlan(payload: PlanRequest) {
 
-    return request<AcademicPlan>(
-      '/plans/generate',
-      {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      }
+  generatePlan,
+
+
+  async getSavedPlans(): Promise<SavedPlan[]> {
+
+    if (await usesServerStorage()) {
+
+      return request<SavedPlan[]>(
+        '/saved-plans',
+      )
+
+    }
+
+    return getLocalPlans()
+
+  },
+
+
+  async savePlan(
+    name: string,
+    payload: PlanRequest,
+  ): Promise<SavedPlan> {
+
+    if (await usesServerStorage()) {
+
+      return request<SavedPlan>(
+        '/saved-plans',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            name,
+            request: payload,
+          }),
+        },
+      )
+
+    }
+
+    const plan = await generatePlan(
+      payload,
+    )
+
+    return saveLocalPlan(
+      name,
+      payload,
+      plan,
     )
 
   },
 
-  getSavedPlans() {
 
-    return request<SavedPlan[]>('/saved-plans')
-
-  },
-
-  savePlan(name: string, payload: PlanRequest) {
-
-    return request<SavedPlan>(
-      '/saved-plans',
-      {
-        method: 'POST',
-        body: JSON.stringify({
-          name,
-          request: payload,
-        }),
-      }
-    )
-
-  },
-
-  updatePlan(
+  async updatePlan(
     id: string,
     name: string,
-    payload?: PlanRequest
-  ) {
+    payload?: PlanRequest,
+  ): Promise<SavedPlan> {
 
-    return request<SavedPlan>(
-      `/saved-plans/${id}`,
-      {
-        method: 'PATCH',
-        body: JSON.stringify({
-          name,
-          request: payload,
-        }),
-      }
+    if (await usesServerStorage()) {
+
+      return request<SavedPlan>(
+        `/saved-plans/${encodeURIComponent(id)}`,
+        {
+          method: 'PATCH',
+          body: JSON.stringify({
+            name,
+            request: payload,
+          }),
+        },
+      )
+
+    }
+
+    const plan = payload
+      ? await generatePlan(payload)
+      : undefined
+
+    return updateLocalPlan(
+      id,
+      name,
+      payload,
+      plan,
     )
 
   },
 
-  deletePlan(id: string) {
 
-    return request<void>(
-      `/saved-plans/${id}`,
-      {
-        method: 'DELETE',
-      }
-    )
+  async deletePlan(id: string): Promise<void> {
+
+    if (await usesServerStorage()) {
+
+      return request<void>(
+        `/saved-plans/${encodeURIComponent(id)}`,
+        {
+          method: 'DELETE',
+        },
+      )
+
+    }
+
+    deleteLocalPlan(id)
 
   },
+
 
   getDegreePrograms(signal?: AbortSignal) {
 
     return request<DegreeProgram[]>(
       '/degrees',
-      { signal }
+      { signal },
     )
 
   },
 
+
   getDegreeProgram(
     id: string,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) {
 
     return request<DegreeProgram>(
       `/degrees/${encodeURIComponent(id)}`,
-      { signal }
+      { signal },
     )
 
   },
 
+
   auditDegree(
     id: string,
     completedCourses: string[],
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) {
 
     return request<DegreeAudit>(
@@ -160,14 +281,15 @@ export const api = {
         body: JSON.stringify({
           completed_courses: completedCourses,
         }),
-      }
+      },
     )
 
   },
 
+
   generateDegreePlan(
     programId: string,
-    payload: DegreePlanRequest
+    payload: DegreePlanRequest,
   ) {
 
     return request<DegreePlanResponse>(
@@ -175,7 +297,7 @@ export const api = {
       {
         method: 'POST',
         body: JSON.stringify(payload),
-      }
+      },
     )
 
   },
