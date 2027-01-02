@@ -1,20 +1,15 @@
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from app.config import Settings
 
-from app.api.courses import (
-    router as courses_router,
-)
+from app.api.courses import router as courses_router
+from app.api.plans import router as plans_router
+from app.api.degrees import router as degrees_router
 
-from app.api.plans import (
-    router as plans_router,
-)
-
-from app.api.degrees import (
-    router as degrees_router,
-)
+from app.services.readiness import check_readiness
 
 
 def create_app(
@@ -102,14 +97,12 @@ def create_app(
             prefix="/api/v1",
         )
 
-
     @application.get("/")
     def root():
 
         return {
             "message": "Welcome to AnteaterPlan"
         }
-
 
     @application.get("/health")
     def health_check():
@@ -118,6 +111,19 @@ def create_app(
             "status": "healthy"
         }
 
+    @application.get("/ready")
+    def readiness_check():
+
+        result = check_readiness(config)
+
+        return JSONResponse(
+            content=result,
+            status_code=(
+                200
+                if result["status"] == "ready"
+                else 503
+            ),
+        )
 
     @application.get("/api/v1/config")
     def public_config():
@@ -126,7 +132,6 @@ def create_app(
             "saved_plans_enabled":
                 config.enable_saved_plans,
         }
-
 
     return application
 
