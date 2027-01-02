@@ -9,6 +9,8 @@ import App from './App.tsx'
 
 import ErrorBoundary from './components/ErrorBoundary'
 
+import AcademicNotice from './components/AcademicNotice'
+
 import Footer from './components/Footer'
 
 
@@ -19,6 +21,8 @@ createRoot(
   <StrictMode>
 
     <ErrorBoundary>
+
+      <AcademicNotice />
 
       <App />
 
