@@ -11,6 +11,8 @@ from app.api.degrees import router as degrees_router
 
 from app.services.readiness import check_readiness
 
+from app.middleware.security import SecurityHeadersMiddleware
+
 
 def create_app(
     settings: Settings | None = None,
@@ -56,9 +58,7 @@ def create_app(
 
     application.add_middleware(
         CORSMiddleware,
-        allow_origins=list(
-            config.cors_origins
-        ),
+        allow_origins=list(config.cors_origins),
         allow_credentials=False,
         allow_methods=[
             "GET",
@@ -69,6 +69,11 @@ def create_app(
         allow_headers=[
             "Content-Type",
         ],
+    )
+
+    application.add_middleware(
+        SecurityHeadersMiddleware,
+        production=config.is_production,
     )
 
     application.include_router(
