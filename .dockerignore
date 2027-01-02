@@ -1,0 +1,41 @@
+
+# Git
+.git
+.github
+
+# Environment variables and secrets
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Python
+**/.venv
+**/venv
+**/__pycache__
+**/*.pyc
+**/*.pyo
+**/.pytest_cache
+**/.coverage
+**/htmlcov
+
+# Frontend
+**/node_modules
+**/dist
+**/dist-ssr
+**/coverage
+**/.vitest
+**/*.tsbuildinfo
+
+# Editors
+.vscode
+.idea
+**/.vscode
+**/.idea
+
+# Operating system
+**/.DS_Store
+**/Thumbs.db
+
+# Logs
+**/*.log
