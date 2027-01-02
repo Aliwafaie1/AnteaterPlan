@@ -1,14 +1,76 @@
 
 services:
-  db:
-    image: postgres:17-alpine
-    container_name: anteaterplan-db
+
+  backend:
+
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+
     restart: unless-stopped
 
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
+      APP_ENV: production
+      ENABLE_DOCS: "false"
+      ENABLE_SAVED_PLANS: "false"
+      CORS_ORIGINS: ""
+
+    expose:
+      - "8000"
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"
+      interval: 15s
+      timeout: 5s
+      start_period: 20s
+      retries: 5
+
+
+  frontend:
+
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: /api/v1
+
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:8080:80"
+
+    depends_on:
+      backend:
+        condition: service_healthy
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "wget -q -O /dev/null http://127.0.0.1/health || exit 1"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+
+  db:
+
+    image: postgres:17-alpine
+
+    container_name: anteaterplan-db
+
+    restart: unless-stopped
+
+    profiles:
+      - database
+
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-anteater}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-anteater_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-anteaterplan}
 
     ports:
       - "127.0.0.1:5432:5432"
@@ -17,10 +79,14 @@ services:
       - postgres_data:/var/lib/postgresql/data
 
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      test:
+        - CMD-SHELL
+        - "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"
       interval: 5s
       timeout: 5s
       retries: 5
 
+
 volumes:
+
   postgres_data:
