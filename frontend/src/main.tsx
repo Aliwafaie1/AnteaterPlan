@@ -9,6 +9,8 @@ import App from './App.tsx'
 
 import ErrorBoundary from './components/ErrorBoundary'
 
+import Footer from './components/Footer'
+
 
 createRoot(
   document.getElementById('root')!,
@@ -19,6 +21,8 @@ createRoot(
     <ErrorBoundary>
 
       <App />
+
+      <Footer />
 
     </ErrorBoundary>
 
