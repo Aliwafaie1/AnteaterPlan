@@ -17,11 +17,9 @@ import {
   deleteLocalPlan,
 } from '../utils/localPlans'
 
+import { environment } from '../config/environment'
 
-const API_URL = (
-  import.meta.env.VITE_API_URL ||
-  'http://127.0.0.1:8000/api/v1'
-).replace(/\/+$/, '')
+import { requestJson } from './http'
 
 
 interface PublicConfig {
@@ -29,46 +27,15 @@ interface PublicConfig {
 }
 
 
-async function request<T>(
+function request<T>(
   endpoint: string,
   options?: RequestInit,
 ): Promise<T> {
 
-  const response = await fetch(
-    `${API_URL}${endpoint}`,
-    {
-      ...options,
-      headers: {
-        'Content-Type': 'application/json',
-        ...options?.headers,
-      },
-    },
+  return requestJson<T>(
+    `${environment.apiUrl}${endpoint}`,
+    options,
   )
-
-  if (!response.ok) {
-
-    const body = await response
-      .json()
-      .catch(() => null)
-
-    const detail = body?.detail
-
-    const message =
-      typeof detail === 'string'
-        ? detail
-        : `API request failed: ${response.status}`
-
-    throw new Error(message)
-
-  }
-
-  if (response.status === 204) {
-
-    return undefined as T
-
-  }
-
-  return response.json() as Promise<T>
 
 }
 
@@ -178,9 +145,7 @@ export const api = {
 
     }
 
-    const plan = await generatePlan(
-      payload,
-    )
+    const plan = await generatePlan(payload)
 
     return saveLocalPlan(
       name,
